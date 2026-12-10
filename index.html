@@ -32,202 +32,353 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg-deep: #070c17;
-      --panel-bg: rgba(13, 21, 38, 0.94);
-      --card-bg: rgba(19, 29, 51, 0.85);
-      --border-sub: rgba(56, 189, 248, 0.16);
+      --bg-deep: #040813;
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-spec: rgba(255, 255, 255, 0.22);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
-      width: 100%;
+      height: 100dvh;
+      width: 100vw;
       overflow: hidden;
       background: var(--bg-deep);
       color: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
-    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 3px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 99px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.55); }
 
-    .lab-canvas-bg {
-      background: radial-gradient(circle at 50% 45%, #111c33 0%, #09101f 55%, #050811 100%);
+    /* Ambient refraction orbs behind Liquid Glass */
+    .ambient-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 45%, #0b162d 0%, #050a16 62%, #02050c 100%);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.36;
+      animation: orbFloat 18s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 420px; height: 420px; top: -110px; left: -80px; background: radial-gradient(circle, #0284c7, transparent 70%); }
+    .orb-2 { width: 460px; height: 460px; bottom: -140px; right: -80px; background: radial-gradient(circle, #4f46e5, transparent 70%); animation-delay: -6s; }
+    .orb-3 { width: 340px; height: 340px; top: 38%; left: 48%; background: radial-gradient(circle, #059669, transparent 70%); opacity: 0.22; animation-delay: -11s; }
+    @keyframes orbFloat {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(28px, -22px, 0) scale(1.08); }
+    }
+
+    /* Liquid Glass Surfaces */
+    .liquid-glass {
+      background: linear-gradient(155deg, rgba(22, 35, 64, 0.58) 0%, rgba(10, 17, 35, 0.44) 100%);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.08),
+        0 14px 40px rgba(0, 0, 0, 0.48);
+    }
+    .liquid-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.022) 100%);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 8px 24px rgba(0, 0, 0, 0.25);
     }
     .glass-bar {
-      background: rgba(11, 18, 34, 0.82);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.18);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(135deg, rgba(26, 42, 74, 0.56) 0%, rgba(12, 20, 42, 0.42) 100%);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.1),
+        0 12px 34px rgba(2, 6, 23, 0.52);
     }
-    .mode-btn {
-      transition: all 0.16s ease;
+    .liquid-input {
+      background: rgba(8, 14, 28, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .liquid-input:focus {
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    .mode-btn, .ws-tab {
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
       border: 1px solid transparent;
     }
-    .mode-btn:hover {
-      background: rgba(56, 189, 248, 0.12);
+    .mode-btn:hover, .ws-tab:hover {
+      background: rgba(255, 255, 255, 0.08);
       color: #f8fafc;
     }
-    .mode-btn.active {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(16, 185, 129, 0.22));
-      border-color: rgba(56, 189, 248, 0.55);
-      color: #38bdf8;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+    .mode-btn.active, .ws-tab.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.32), rgba(16, 185, 129, 0.22));
+      border-color: rgba(125, 211, 252, 0.52);
+      color: #f0f9ff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 4px 16px rgba(14, 165, 233, 0.24);
     }
+
     .tool-chip {
-      transition: all 0.15s ease;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(15, 23, 42, 0.65);
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
     .tool-chip:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(125, 211, 252, 0.45);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.18), rgba(255, 255, 255, 0.05));
+      transform: translateY(-0.5px);
     }
     .tool-chip.active {
-      background: rgba(14, 165, 233, 0.22);
-      border-color: #38bdf8;
-      color: #7dd3fc;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(56, 189, 248, 0.14));
+      border-color: rgba(125, 211, 252, 0.72);
+      color: #e0f2fe;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 14px rgba(56, 189, 248, 0.2);
     }
+
     .mol-item {
-      transition: background 0.12s ease, border-color 0.12s ease;
+      transition: background 0.14s ease, border-color 0.14s ease;
       border-left: 2px solid transparent;
     }
-    .mol-item:hover {
-      background: rgba(56, 189, 248, 0.08);
-    }
+    .mol-item:hover { background: rgba(255, 255, 255, 0.06); }
     .mol-item.active {
-      background: rgba(14, 165, 233, 0.16);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0.04));
       border-left-color: #38bdf8;
       color: #f8fafc;
     }
+
     .label-3d {
       position: absolute;
       transform: translate(-50%, -50%);
       pointer-events: none;
       user-select: none;
       font-weight: 700;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.96), 0 0 10px rgba(0, 0, 0, 0.88);
       white-space: nowrap;
     }
-    input[type="range"] {
-      accent-color: #38bdf8;
+
+    input[type="range"].glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      outline: none;
     }
-    @media (max-width: 1024px) {
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e0f2fe, #38bdf8);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+      cursor: pointer;
+    }
+    input[type="range"] { accent-color: #38bdf8; }
+
+    #canvasHost canvas { touch-action: none; display: block; }
+
+    /* Responsive desktop collapse & mobile/tablet glass drawers */
+    @media (min-width: 1024px) {
+      #leftSidebar, #rightSidebar {
+        transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.24s ease;
+      }
+      #leftSidebar.collapsed-desktop {
+        width: 0 !important;
+        min-width: 0 !important;
+        opacity: 0;
+        overflow: hidden;
+        border-right-width: 0;
+        pointer-events: none;
+      }
+      #rightSidebar.collapsed-desktop {
+        width: 0 !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        opacity: 0;
+        overflow: hidden;
+        border-left-width: 0;
+        pointer-events: none;
+      }
+    }
+    @media (max-width: 1023px) {
       #leftSidebar {
         position: fixed;
-        top: 48px;
+        top: 52px;
         bottom: 0;
         left: 0;
-        z-index: 40;
-        transform: translateX(-100%);
-        transition: transform 0.22s ease;
+        width: min(84vw, 310px);
+        z-index: 45;
+        transform: translateX(-105%);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       }
       #leftSidebar.open { transform: translateX(0); }
       #rightSidebar {
         position: fixed;
-        top: 48px;
+        top: 52px;
         bottom: 0;
         right: 0;
-        z-index: 40;
-        transform: translateX(100%);
-        transition: transform 0.22s ease;
+        width: min(88vw, 345px);
+        z-index: 45;
+        transform: translateX(105%);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       }
       #rightSidebar.open { transform: translateX(0); }
     }
   </style>
 </head>
-<body class="flex flex-col h-screen w-screen overflow-hidden bg-lab-bg text-slate-200">
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden text-slate-200 select-none">
 
-  <!-- Top Header -->
-  <header class="h-12 shrink-0 flex items-center justify-between px-3 lg:px-4 border-b border-slate-800/90 bg-[#090f1d] z-30">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <button id="toggleLeftBtn" class="lg:hidden px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 border border-slate-700">微粒库</button>
-      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+  <!-- Ambient Blurred Orbs for Liquid Glass Refraction -->
+  <div class="ambient-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Top Liquid Glass Header -->
+  <header class="relative h-[52px] shrink-0 flex items-center justify-between gap-2 px-2.5 sm:px-3.5 liquid-glass border-x-0 border-t-0 z-30">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="toggleLeftBtn" class="tool-chip px-2 py-1.5 rounded-xl text-[11px] font-medium text-sky-300 flex items-center gap-1 shrink-0" title="展开/收起左侧微粒与反应目录">
+        <span>☰</span><span class="hidden sm:inline" id="leftToggleLabel">目录</span>
+      </button>
+      <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-sky-400/90 to-emerald-400/90 flex items-center justify-center shadow-lg shadow-sky-500/25 border border-white/30 shrink-0">
         <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
           <circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>
           <path d="M14.2 9.8L17.5 6.5M9.8 14.2L6.5 17.5M14.2 14.2L17.5 17.5"/>
         </svg>
       </div>
-      <div class="truncate">
-        <span class="font-bold tracking-wide text-sm lg:text-base text-slate-100">Chem3D Lab</span>
-        <span class="hidden sm:inline text-xs text-slate-400 ml-2">高精度 VSEPR 化学微粒与晶体 3D 实验室</span>
+      <div class="hidden md:block truncate">
+        <span class="font-bold tracking-wide text-sm text-white">Chem3D Lab</span>
+      </div>
+
+      <!-- Dual Workspace Switcher: Particle Library vs Reaction Mechanism Simulator -->
+      <div class="glass-bar rounded-xl p-0.5 flex items-center gap-0.5 text-[11px] shrink-0">
+        <button id="wsParticlesBtn" class="ws-tab active px-2 sm:px-2.5 py-1 rounded-lg font-medium whitespace-nowrap">微粒模型</button>
+        <button id="wsReactionsBtn" class="ws-tab px-2 sm:px-2.5 py-1 rounded-lg font-medium whitespace-nowrap flex items-center gap-1">
+          <span>反应机理</span><span class="hidden sm:inline text-[10px] px-1 rounded bg-emerald-400/20 text-emerald-300">15</span>
+        </button>
       </div>
     </div>
 
-    <div id="headerMolBadge" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs">
-      <span id="hdrName" class="font-semibold text-sky-300">甲烷</span>
-      <span class="text-slate-600">|</span>
-      <span id="hdrFormula" class="mono text-emerald-300">CH₄</span>
-      <span class="text-slate-600">|</span>
-      <span id="hdrGeo" class="text-slate-300">正四面体 (109°28')</span>
+    <!-- Center Active Info Pill (Desktop) -->
+    <div id="headerMolBadge" class="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full liquid-card text-xs max-w-[360px] truncate">
+      <span id="hdrName" class="font-semibold text-sky-300 truncate">甲烷</span>
+      <span class="text-white/20">|</span>
+      <span id="hdrFormula" class="mono text-emerald-300 shrink-0">CH₄</span>
+      <span class="text-white/20">|</span>
+      <span id="hdrGeo" class="text-slate-300 truncate">正四面体 (109°28')</span>
     </div>
 
-    <div class="flex items-center gap-2 shrink-0">
-      <button id="openBuilderBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-xs font-medium flex items-center gap-1.5 transition">
-        <span>＋</span><span class="hidden sm:inline">自定义分子构建</span><span class="sm:hidden">构建</span>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="openBuilderBtn" class="tool-chip px-2 sm:px-2.5 py-1.5 rounded-xl text-sky-300 text-[11px] font-medium flex items-center gap-1">
+        <span>＋</span><span class="hidden sm:inline">构建</span>
       </button>
-      <button id="openCpkBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs transition" title="CPK 配色与操作说明">图例</button>
-      <button id="toggleRightBtn" class="lg:hidden px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 border border-slate-700">分析栏</button>
+      <button id="openCpkBtn" class="tool-chip px-2 sm:px-2.5 py-1.5 rounded-xl text-slate-200 text-[11px]" title="CPK 配色与操作说明">图例</button>
+      <button id="toggleRightBtn" class="tool-chip px-2 py-1.5 rounded-xl text-[11px] font-medium text-emerald-300 flex items-center gap-1" title="展开/收起右侧分析面板">
+        <span class="hidden sm:inline">面板</span><span>☷</span>
+      </button>
     </div>
   </header>
 
   <!-- Main 3-Column Body -->
-  <div class="flex-1 flex min-h-0 relative">
+  <div class="flex-1 flex min-h-0 relative z-10">
 
-    <!-- Left Sidebar: Library & Search -->
-    <aside id="leftSidebar" class="w-[295px] shrink-0 bg-[#0b1222] border-r border-slate-800/90 flex flex-col min-h-0">
-      <div class="p-3 border-b border-slate-800/80 space-y-2">
-        <div class="relative">
-          <input id="searchInput" type="text" placeholder="搜索名称 / 化学式 / SMILES"
-            class="w-full bg-slate-900/90 border border-slate-700/90 focus:border-sky-400 rounded-lg pl-8 pr-7 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none transition" />
-          <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-          </svg>
-          <button id="clearSearchBtn" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-200 text-xs px-1">✕</button>
+    <!-- Mobile/Tablet Glass Drawer Backdrop -->
+    <div id="drawerBackdrop" class="hidden fixed inset-0 top-[52px] bg-black/50 backdrop-blur-sm z-40 lg:hidden"></div>
+
+    <!-- Left Sidebar: Dual Mode (Particles Library / Reactions Library) -->
+    <aside id="leftSidebar" class="w-[260px] xl:w-[290px] shrink-0 liquid-glass border-y-0 border-l-0 flex flex-col min-h-0">
+      <!-- Particle Library Left View -->
+      <div id="leftParticleView" class="flex-1 flex flex-col min-h-0">
+        <div class="p-3 border-b border-white/10 space-y-2">
+          <div class="relative">
+            <input id="searchInput" type="text" placeholder="搜索名称 / 化学式 / SMILES"
+              class="liquid-input w-full rounded-xl pl-8 pr-7 py-1.5 text-xs text-slate-100 placeholder-slate-400 outline-none" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <button id="clearSearchBtn" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-200 text-xs px-1">✕</button>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span id="molCountBadge">共内置 0 种微粒</span>
+            <button id="expandAllBtn" class="text-sky-300 hover:text-sky-200">展开/折叠</button>
+          </div>
         </div>
-        <div class="flex items-center justify-between text-[11px] text-slate-400">
-          <span id="molCountBadge">共内置 0 种微粒</span>
-          <button id="expandAllBtn" class="text-sky-400 hover:text-sky-300">全部展开/折叠</button>
-        </div>
+        <div id="categoryTree" class="flex-1 overflow-y-auto p-2 space-y-1.5 text-xs"></div>
       </div>
 
-      <!-- Category Tree Container -->
-      <div id="categoryTree" class="flex-1 overflow-y-auto p-2 space-y-1.5 text-xs"></div>
+      <!-- Reaction Library Left View -->
+      <div id="leftReactionView" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="p-3 border-b border-white/10 space-y-2">
+          <div class="relative">
+            <input id="rxnSearchInput" type="text" placeholder="搜索有机/无机反应、方程式..."
+              class="liquid-input w-full rounded-xl pl-8 pr-7 py-1.5 text-xs text-slate-100 placeholder-slate-400 outline-none" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <button id="clearRxnSearchBtn" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-200 text-xs px-1">✕</button>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span id="rxnCountBadge">共内置 15 个经典反应</span>
+            <span class="text-emerald-300">支持断/成键动画</span>
+          </div>
+        </div>
+        <div id="reactionTree" class="flex-1 overflow-y-auto p-2 space-y-2 text-xs"></div>
+      </div>
     </aside>
 
     <!-- Center 3D Viewport -->
-    <main class="flex-1 relative min-w-0 h-full lab-canvas-bg overflow-hidden">
+    <main class="flex-1 relative min-w-0 h-full overflow-hidden">
       <div id="canvasHost" class="w-full h-full relative"></div>
       <div id="labelLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
 
-      <!-- Top Floating Display Mode Bar -->
-      <div class="absolute top-3 left-1/2 -translate-x-1/2 z-20 w-max max-w-[96%] flex flex-col items-center gap-1.5">
-        <div class="glass-bar rounded-xl p-1 flex flex-wrap items-center justify-center gap-1">
-          <button data-mode="ballStick" class="mode-btn active px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">球棍模型</button>
-          <button data-mode="spaceFill" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">比例填充 (CPK)</button>
-          <button data-mode="skeletal" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">键线骨架</button>
-          <button data-mode="lewis" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">3D 路易斯 / 孤电子对</button>
-          <button data-mode="orbital" class="mode-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">杂化轨道 & σ/π 键</button>
+      <!-- PARTICLE MODE: Top Floating Display Mode Bar -->
+      <div id="particleTopBar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-16px)] flex flex-col items-center gap-1.5">
+        <div class="glass-bar rounded-2xl p-1 flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+          <button data-mode="ballStick" class="mode-btn active px-2.5 py-1 rounded-xl text-xs font-medium whitespace-nowrap shrink-0">球棍模型</button>
+          <button data-mode="spaceFill" class="mode-btn px-2.5 py-1 rounded-xl text-xs font-medium whitespace-nowrap shrink-0">比例填充 (CPK)</button>
+          <button data-mode="skeletal" class="mode-btn px-2.5 py-1 rounded-xl text-xs font-medium whitespace-nowrap shrink-0">键线骨架</button>
+          <button data-mode="lewis" class="mode-btn px-2.5 py-1 rounded-xl text-xs font-medium whitespace-nowrap shrink-0">3D 路易斯 / 孤电子对</button>
+          <button data-mode="orbital" class="mode-btn px-2.5 py-1 rounded-xl text-xs font-medium whitespace-nowrap shrink-0">杂化轨道 & σ/π 键</button>
         </div>
 
-        <!-- Secondary Floating Quick Pills: Conformer Switcher & Extra Visual Toggles -->
-        <div class="flex flex-wrap items-center justify-center gap-1.5">
-          <div id="conformerBar" class="hidden glass-bar rounded-lg px-2 py-1 flex items-center gap-1 text-[11px] whitespace-nowrap"></div>
-          <div class="glass-bar rounded-lg px-2 py-1 flex items-center gap-1.5 text-[11px] whitespace-nowrap">
-            <label class="flex items-center gap-1 cursor-pointer text-slate-300 hover:text-white">
+        <div class="flex flex-wrap items-center justify-center gap-1.5 max-w-full">
+          <div id="conformerBar" class="hidden glass-bar rounded-xl px-2 py-1 flex items-center gap-1 text-[11px] overflow-x-auto no-scrollbar max-w-full whitespace-nowrap"></div>
+          <div class="glass-bar rounded-xl px-2.5 py-1 flex items-center gap-1.5 text-[11px] whitespace-nowrap">
+            <label class="flex items-center gap-1 cursor-pointer text-slate-200 hover:text-white">
               <input id="chkLabels" type="checkbox" checked class="rounded w-3 h-3" /> 元素符号
             </label>
-            <span class="text-slate-700">|</span>
-            <label class="flex items-center gap-1 cursor-pointer text-slate-300 hover:text-white">
+            <span class="text-white/20">|</span>
+            <label class="flex items-center gap-1 cursor-pointer text-slate-200 hover:text-white">
               <input id="chkCharges" type="checkbox" class="rounded w-3 h-3" /> δ⁺/δ⁻ 电荷
             </label>
             <span id="crystalToggleWrap" class="hidden flex items-center gap-1.5">
-              <span class="text-slate-700">|</span>
+              <span class="text-white/20">|</span>
               <label class="flex items-center gap-1 cursor-pointer text-amber-300 hover:text-amber-200">
                 <input id="chkPolyhedron" type="checkbox" checked class="rounded w-3 h-3" /> 配位多面体
               </label>
@@ -239,206 +390,286 @@
         </div>
       </div>
 
-      <!-- Mirror Enantiomer Indicator Banner -->
-      <div id="mirrorBanner" class="hidden absolute top-24 left-1/2 -translate-x-1/2 z-20 glass-bar px-3 py-1 rounded-full text-xs text-amber-300 border-amber-400/40 whitespace-nowrap">
-        镜像对映体对比模式：左为原分子，右为镜面对称体 (x → -x)
-      </div>
-
-      <!-- Bottom Floating View & Rotation Control Bar -->
-      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-max max-w-[96%]">
-        <div class="glass-bar rounded-xl px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-1.5 text-xs">
-          <button data-view="front" class="tool-chip px-2 py-1 rounded-md whitespace-nowrap">正视图</button>
-          <button data-view="top" class="tool-chip px-2 py-1 rounded-md whitespace-nowrap">俯视图</button>
-          <button data-view="side" class="tool-chip px-2 py-1 rounded-md whitespace-nowrap">侧视图</button>
-          <button id="newmanViewBtn" class="tool-chip px-2 py-1 rounded-md text-sky-300 border-sky-500/30 whitespace-nowrap" title="沿选定或默认 C-C 单键轴线观察">纽曼投影</button>
-          <button data-view="reset" class="tool-chip px-2 py-1 rounded-md whitespace-nowrap">重置视角</button>
-          <span class="text-slate-700 mx-0.5">|</span>
-          <button id="autoRotateBtn" class="tool-chip px-2 py-1 rounded-md whitespace-nowrap">自动旋转</button>
-          <button id="gridToggleBtn" class="tool-chip px-2 py-1 rounded-md whitespace-nowrap">坐标网格</button>
-          <button id="screenshotBtn" class="tool-chip px-2 py-1 rounded-md text-emerald-300 whitespace-nowrap">截图 PNG</button>
+      <!-- REACTION MODE: Top Floating Equation & Bond Legend Banner -->
+      <div id="reactionTopBar" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-16px)] flex flex-col items-center gap-1.5">
+        <div class="glass-bar rounded-2xl px-3.5 py-1.5 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm max-w-full">
+          <span id="rxnBannerEq" class="mono font-bold text-white tracking-wide text-center"></span>
+          <span id="rxnPhasePill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/40 whitespace-nowrap">反应物准备</span>
+        </div>
+        <div class="glass-bar rounded-xl px-2.5 py-1 flex flex-wrap items-center justify-center gap-2.5 text-[11px] whitespace-nowrap">
+          <span class="flex items-center gap-1 text-rose-300"><span class="w-2 h-2 rounded-full bg-rose-500 shadow shadow-rose-500"></span>旧键断裂</span>
+          <span class="flex items-center gap-1 text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400 shadow shadow-emerald-400"></span>新键生成</span>
+          <span class="flex items-center gap-1 text-amber-300"><span class="w-2 h-2 rounded-full bg-amber-400 shadow shadow-amber-400"></span>电子转移/配位</span>
+          <span class="text-white/20">|</span>
+          <label class="flex items-center gap-1 cursor-pointer text-slate-200">
+            <input id="chkRxnLabels" type="checkbox" checked class="rounded w-3 h-3" /> 原子与断/成键标注
+          </label>
         </div>
       </div>
 
-      <!-- Bottom-Left Subtle Legend / Hint (only shown on ultrawide 2xl so it never overlaps centered toolbar) -->
-      <div class="hidden 2xl:block absolute bottom-3 left-3 z-10 text-[11px] text-slate-400/80 bg-slate-950/55 px-2.5 py-1 rounded-lg border border-slate-800/70 pointer-events-none">
+      <!-- Mirror Enantiomer Indicator Banner -->
+      <div id="mirrorBanner" class="hidden absolute top-24 left-1/2 -translate-x-1/2 z-20 glass-bar px-3 py-1 rounded-full text-[11px] text-amber-200 border-amber-400/40 whitespace-nowrap max-w-[calc(100%-24px)] truncate">
+        镜像对映体对比模式：左为原分子，右为镜面对称体 (x → -x)
+      </div>
+
+      <!-- PARTICLE MODE: Bottom Floating View & Rotation Control Bar -->
+      <div id="particleBottomBar" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-16px)]">
+        <div class="glass-bar rounded-2xl px-2 py-1.5 flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar max-w-full">
+          <button data-view="front" class="tool-chip px-2 py-1 rounded-xl whitespace-nowrap shrink-0">正视图</button>
+          <button data-view="top" class="tool-chip px-2 py-1 rounded-xl whitespace-nowrap shrink-0">俯视图</button>
+          <button data-view="side" class="tool-chip px-2 py-1 rounded-xl whitespace-nowrap shrink-0">侧视图</button>
+          <button id="newmanViewBtn" class="tool-chip px-2 py-1 rounded-xl text-sky-300 border-sky-400/35 whitespace-nowrap shrink-0" title="沿选定或默认 C-C 单键轴线观察">纽曼投影</button>
+          <button data-view="reset" class="tool-chip px-2 py-1 rounded-xl whitespace-nowrap shrink-0">重置视角</button>
+          <span class="text-white/20 mx-0.5 shrink-0">|</span>
+          <button id="autoRotateBtn" class="tool-chip px-2 py-1 rounded-xl whitespace-nowrap shrink-0">自动旋转</button>
+          <button id="gridToggleBtn" class="tool-chip px-2 py-1 rounded-xl whitespace-nowrap shrink-0">坐标网格</button>
+          <button id="screenshotBtn" class="tool-chip px-2 py-1 rounded-xl text-emerald-300 whitespace-nowrap shrink-0">截图</button>
+        </div>
+      </div>
+
+      <!-- REACTION MODE: Bottom Floating Animation Player Dock -->
+      <div id="reactionBottomBar" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 w-[min(640px,calc(100%-16px))]">
+        <div class="glass-bar rounded-2xl px-3 py-2 space-y-2">
+          <div class="flex items-center gap-2.5">
+            <button id="rxnPlayBtn" class="tool-chip active px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap shrink-0">▶ 播放</button>
+            <button id="rxnResetBtn" class="tool-chip px-2 py-1 rounded-xl text-xs whitespace-nowrap shrink-0" title="回到反应物初始态">↺ 重置</button>
+            <input id="rxnSlider" type="range" min="0" max="1000" value="0" class="glass-slider flex-1 min-w-[90px]" />
+            <span id="rxnPctLabel" class="mono text-[11px] text-sky-300 w-9 text-right shrink-0">0%</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[11px] overflow-x-auto no-scrollbar">
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-rxnjump="0" class="tool-chip px-2 py-0.5 rounded-lg whitespace-nowrap">反应物</button>
+              <button data-rxnjump="0.5" class="tool-chip px-2 py-0.5 rounded-lg text-amber-200 whitespace-nowrap">过渡态</button>
+              <button data-rxnjump="1" class="tool-chip px-2 py-0.5 rounded-lg text-emerald-200 whitespace-nowrap">产物</button>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="rxnSpeedBtn" class="tool-chip px-2 py-0.5 rounded-lg mono whitespace-nowrap">1.0×</button>
+              <button id="rxnLoopBtn" class="tool-chip active px-2 py-0.5 rounded-lg whitespace-nowrap">循环</button>
+              <button id="rxnCamResetBtn" class="tool-chip px-2 py-0.5 rounded-lg whitespace-nowrap">视角复位</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Subtle Legend / Hint (only shown on ultrawide 2xl) -->
+      <div class="hidden 2xl:block absolute bottom-3 left-3 z-10 text-[11px] text-slate-300/80 glass-bar px-2.5 py-1 rounded-xl pointer-events-none">
         左键拖拽旋转 · 滚轮缩放 · 右键平移 · 点击原子/化学键实时诊断
       </div>
     </main>
 
-    <!-- Right Sidebar: Properties, Toolbox, Probe -->
-    <aside id="rightSidebar" class="w-[340px] shrink-0 bg-[#0b1222] border-l border-slate-800/90 flex flex-col min-h-0 overflow-y-auto p-3 space-y-3">
+    <!-- Right Sidebar: Dual Mode (Molecule Properties & Toolbox / Reaction Mechanism Monitor) -->
+    <aside id="rightSidebar" class="w-[295px] xl:w-[340px] shrink-0 liquid-glass border-y-0 border-r-0 flex flex-col min-h-0 overflow-y-auto p-3 space-y-3">
 
-      <!-- 1. Molecular Overview Card -->
-      <section class="rounded-xl bg-lab-card/90 border border-lab-border p-3 space-y-2.5">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <h2 id="infoTitle" class="text-sm font-bold text-slate-100">甲烷</h2>
-            <p id="infoSubtitle" class="text-[11px] text-slate-400">Methane · 烷烃</p>
+      <!-- PARTICLE MODE RIGHT PANELS -->
+      <div id="rightParticleView" class="space-y-3">
+        <!-- 1. Molecular Overview Card -->
+        <section class="rounded-2xl liquid-card p-3 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 id="infoTitle" class="text-sm font-bold text-white">甲烷</h2>
+              <p id="infoSubtitle" class="text-[11px] text-slate-400">Methane · 烷烃</p>
+            </div>
+            <span id="infoFormula" class="mono text-sm font-bold px-2.5 py-0.5 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/35">CH₄</span>
           </div>
-          <span id="infoFormula" class="mono text-sm font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">CH₄</span>
-        </div>
 
-        <p id="infoDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+          <p id="infoDesc" class="text-xs text-slate-300 leading-relaxed"></p>
 
-        <div class="grid grid-cols-4 gap-1.5 text-center">
-          <div class="rounded-lg bg-slate-900/80 p-1.5 border border-slate-800">
-            <div class="text-[10px] text-slate-400">分子量</div>
-            <div id="statMW" class="mono text-xs font-semibold text-slate-100 mt-0.5">16.04</div>
-          </div>
-          <div class="rounded-lg bg-slate-900/80 p-1.5 border border-slate-800">
-            <div class="text-[10px] text-slate-400">不饱和度 Ω</div>
-            <div id="statOmega" class="mono text-xs font-semibold text-amber-300 mt-0.5">0</div>
-          </div>
-          <div class="rounded-lg bg-slate-900/80 p-1.5 border border-slate-800">
-            <div class="text-[10px] text-slate-400">σ 键数</div>
-            <div id="statSigma" class="mono text-xs font-semibold text-emerald-300 mt-0.5">4</div>
-          </div>
-          <div class="rounded-lg bg-slate-900/80 p-1.5 border border-slate-800">
-            <div class="text-[10px] text-slate-400">π 键数</div>
-            <div id="statPi" class="mono text-xs font-semibold text-pink-300 mt-0.5">0</div>
-          </div>
-        </div>
-
-        <!-- Functional Groups -->
-        <div>
-          <div class="text-[11px] text-slate-400 mb-1 flex items-center justify-between">
-            <span>官能团 / 结构单元 (点击高亮)</span>
-            <button id="clearFgBtn" class="hidden text-[10px] text-sky-400 hover:underline">取消高亮</button>
-          </div>
-          <div id="fgChips" class="flex flex-wrap gap-1.5"></div>
-        </div>
-      </section>
-
-      <!-- 2. Organic & Structure Analysis Toolbox -->
-      <section class="rounded-xl bg-lab-card/90 border border-lab-border p-3 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-sky-300 uppercase tracking-wider">教学与结构分析工具箱</h3>
-          <button id="resetToolsBtn" class="text-[11px] text-slate-400 hover:text-slate-200">全部重置</button>
-        </div>
-
-        <!-- Coplanar & Collinear -->
-        <div class="space-y-1.5">
-          <div class="text-[11px] text-slate-400">共面 / 共线原子空间分析</div>
-          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-            <button data-planar="must" class="planar-btn tool-chip py-1.5 px-1.5 rounded-lg text-center">一定共面</button>
-            <button data-planar="max" class="planar-btn tool-chip py-1.5 px-1.5 rounded-lg text-center">最多共面</button>
-            <button data-planar="line" class="planar-btn tool-chip py-1.5 px-1.5 rounded-lg text-center">共线原子</button>
-          </div>
-          <div id="planarResult" class="hidden text-[11px] bg-slate-900/90 border border-sky-500/30 rounded-lg p-2 text-slate-300"></div>
-        </div>
-
-        <!-- Equivalent Hydrogens & Chirality -->
-        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-          <button id="equivHBtn" class="tool-chip py-1.5 px-2 rounded-lg text-left flex items-center justify-between">
-            <span>等效氢着色</span>
-            <span id="equivHCountBadge" class="mono text-[10px] px-1.5 rounded bg-slate-800 text-emerald-300">-</span>
-          </button>
-          <button id="chiralBtn" class="tool-chip py-1.5 px-2 rounded-lg text-left flex items-center justify-between">
-            <span>手性碳 C*</span>
-            <span id="chiralCountBadge" class="mono text-[10px] px-1.5 rounded bg-slate-800 text-amber-300">0</span>
-          </button>
-        </div>
-
-        <button id="mirrorBtn" class="w-full tool-chip py-1.5 px-2.5 rounded-lg text-xs flex items-center justify-between">
-          <span>生成镜像对映体左右对比</span>
-          <span class="text-[10px] text-slate-400">Mirror</span>
-        </button>
-
-        <div id="equivHLegend" class="hidden rounded-lg bg-slate-900/90 border border-emerald-500/30 p-2 space-y-1 text-[11px]"></div>
-        <div id="chiralLegend" class="hidden rounded-lg bg-slate-900/90 border border-amber-500/30 p-2 text-[11px] text-amber-200"></div>
-
-        <!-- Single-Bond Free Rotation Simulator -->
-        <div class="pt-1 border-t border-slate-800/80 space-y-1.5">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-slate-300 font-medium">单键自由旋转模拟器</span>
-            <span id="rotAngleVal" class="mono text-sky-300">0°</span>
-          </div>
-          <div id="rotControlsWrap" class="space-y-1.5">
-            <select id="rotBondSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none"></select>
-            <input id="rotBondSlider" type="range" min="-180" max="180" value="0" step="1" class="w-full cursor-pointer" />
-            <div class="flex justify-between text-[10px] text-slate-500">
-              <span>-180°</span><span>0° (初始)</span><span>+180°</span>
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="rounded-xl bg-black/25 p-1.5 border border-white/10">
+              <div class="text-[10px] text-slate-400">分子量</div>
+              <div id="statMW" class="mono text-xs font-semibold text-white mt-0.5">16.04</div>
+            </div>
+            <div class="rounded-xl bg-black/25 p-1.5 border border-white/10">
+              <div class="text-[10px] text-slate-400">不饱和度 Ω</div>
+              <div id="statOmega" class="mono text-xs font-semibold text-amber-300 mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-black/25 p-1.5 border border-white/10">
+              <div class="text-[10px] text-slate-400">σ 键数</div>
+              <div id="statSigma" class="mono text-xs font-semibold text-emerald-300 mt-0.5">4</div>
+            </div>
+            <div class="rounded-xl bg-black/25 p-1.5 border border-white/10">
+              <div class="text-[10px] text-slate-400">π 键数</div>
+              <div id="statPi" class="mono text-xs font-semibold text-pink-300 mt-0.5">0</div>
             </div>
           </div>
-          <div id="noRotNote" class="hidden text-[11px] text-slate-500 italic">当前微粒无非环可自由旋转单键（双键/三键/环键已锁定）。</div>
-        </div>
-      </section>
 
-      <!-- 3. Click Probe Diagnostic Card -->
-      <section class="rounded-xl bg-lab-card/90 border border-lab-border p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-emerald-300 uppercase tracking-wider">原子 & 化学键实时诊断</h3>
-          <span id="probeTypeBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">未选中</span>
-        </div>
-        <div id="probeBody" class="text-xs text-slate-400 leading-relaxed">
-          在 3D 视口中点击任意<span class="text-sky-300">原子</span>或<span class="text-emerald-300">化学键</span>，此处将实时显示杂化方式、孤电子对数、键型、σ/π 组成、键长与键角。
-        </div>
-      </section>
+          <!-- Functional Groups -->
+          <div>
+            <div class="text-[11px] text-slate-400 mb-1 flex items-center justify-between">
+              <span>官能团 / 结构单元 (点击高亮)</span>
+              <button id="clearFgBtn" class="hidden text-[10px] text-sky-300 hover:underline">取消高亮</button>
+            </div>
+            <div id="fgChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </section>
+
+        <!-- 2. Organic & Structure Analysis Toolbox -->
+        <section class="rounded-2xl liquid-card p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-sky-300 uppercase tracking-wider">教学与结构分析工具箱</h3>
+            <button id="resetToolsBtn" class="text-[11px] text-slate-300 hover:text-white">全部重置</button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] text-slate-400">共面 / 共线原子空间分析</div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <button data-planar="must" class="planar-btn tool-chip py-1.5 px-1.5 rounded-xl text-center">一定共面</button>
+              <button data-planar="max" class="planar-btn tool-chip py-1.5 px-1.5 rounded-xl text-center">最多共面</button>
+              <button data-planar="line" class="planar-btn tool-chip py-1.5 px-1.5 rounded-xl text-center">共线原子</button>
+            </div>
+            <div id="planarResult" class="hidden text-[11px] bg-black/30 border border-sky-400/30 rounded-xl p-2 text-slate-200"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <button id="equivHBtn" class="tool-chip py-1.5 px-2 rounded-xl text-left flex items-center justify-between">
+              <span>等效氢着色</span>
+              <span id="equivHCountBadge" class="mono text-[10px] px-1.5 rounded-md bg-black/30 text-emerald-300">-</span>
+            </button>
+            <button id="chiralBtn" class="tool-chip py-1.5 px-2 rounded-xl text-left flex items-center justify-between">
+              <span>手性碳 C*</span>
+              <span id="chiralCountBadge" class="mono text-[10px] px-1.5 rounded-md bg-black/30 text-amber-300">0</span>
+            </button>
+          </div>
+
+          <button id="mirrorBtn" class="w-full tool-chip py-1.5 px-2.5 rounded-xl text-xs flex items-center justify-between">
+            <span>生成镜像对映体左右对比</span>
+            <span class="text-[10px] text-slate-400">Mirror</span>
+          </button>
+
+          <div id="equivHLegend" class="hidden rounded-xl bg-black/30 border border-emerald-400/30 p-2 space-y-1 text-[11px]"></div>
+          <div id="chiralLegend" class="hidden rounded-xl bg-black/30 border border-amber-400/30 p-2 text-[11px] text-amber-200"></div>
+
+          <div class="pt-1 border-t border-white/10 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-200 font-medium">单键自由旋转模拟器</span>
+              <span id="rotAngleVal" class="mono text-sky-300">0°</span>
+            </div>
+            <div id="rotControlsWrap" class="space-y-1.5">
+              <select id="rotBondSelect" class="liquid-input w-full rounded-xl px-2 py-1 text-xs text-slate-100 outline-none"></select>
+              <input id="rotBondSlider" type="range" min="-180" max="180" value="0" step="1" class="glass-slider w-full cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>-180°</span><span>0° (初始)</span><span>+180°</span>
+              </div>
+            </div>
+            <div id="noRotNote" class="hidden text-[11px] text-slate-400 italic">当前微粒无非环可自由旋转单键（双键/三键/环键已锁定）。</div>
+          </div>
+        </section>
+
+        <!-- 3. Click Probe Diagnostic Card -->
+        <section class="rounded-2xl liquid-card p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-emerald-300 uppercase tracking-wider">原子 & 化学键实时诊断</h3>
+            <span id="probeTypeBadge" class="text-[10px] px-1.5 py-0.5 rounded-md bg-black/30 text-slate-400">未选中</span>
+          </div>
+          <div id="probeBody" class="text-xs text-slate-300 leading-relaxed">
+            在 3D 视口中点击任意<span class="text-sky-300">原子</span>或<span class="text-emerald-300">化学键</span>，此处将实时显示杂化方式、孤电子对数、键型、σ/π 组成、键长与键角。
+          </div>
+        </section>
+      </div>
+
+      <!-- REACTION MODE RIGHT PANELS -->
+      <div id="rightReactionView" class="hidden space-y-3">
+        <section class="rounded-2xl liquid-card p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 id="rxnTitle" class="text-sm font-bold text-white">甲烷的氯代反应</h2>
+              <p id="rxnMeta" class="text-[11px] text-sky-300 mt-0.5">有机反应 · 自由基取代</p>
+            </div>
+            <span id="rxnCondBadge" class="text-[10px] px-2 py-0.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/35 shrink-0">光照</span>
+          </div>
+          <div id="rxnEqCard" class="mono text-xs bg-black/30 border border-white/10 rounded-xl p-2 text-emerald-200 leading-relaxed"></div>
+          <p id="rxnDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+        </section>
+
+        <section class="rounded-2xl liquid-card p-3 space-y-2.5">
+          <h3 class="text-xs font-bold text-sky-300 uppercase tracking-wider">断键与成键实时追踪</h3>
+          <div class="space-y-1.5">
+            <div class="text-[11px] text-rose-300 font-medium flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>断裂的旧键 (Breaking)
+            </div>
+            <div id="rxnBreakList" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          </div>
+          <div class="space-y-1.5 pt-1 border-t border-white/10">
+            <div class="text-[11px] text-emerald-300 font-medium flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>形成的新键 (Forming)
+            </div>
+            <div id="rxnFormList" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl liquid-card p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-amber-300 uppercase tracking-wider">反应进程与机理分步讲解</h3>
+            <span id="rxnStageStepBadge" class="mono text-[10px] px-1.5 py-0.5 rounded-md bg-black/30 text-sky-300">阶段 1/3</span>
+          </div>
+          <div id="rxnStagesList" class="space-y-1.5 text-xs"></div>
+        </section>
+      </div>
 
     </aside>
   </div>
 
-  <!-- Custom Molecule Builder Modal -->
-  <div id="builderModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-[#0d1526] border border-sky-500/35 shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-sky-300">自定义分子 3D 构建器 (SMILES / 连接表)</h3>
-        <button id="closeBuilderBtn" class="text-slate-400 hover:text-white text-sm px-1.5">✕</button>
+  <!-- Custom Molecule Builder Modal (Liquid Glass) -->
+  <div id="builderModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg rounded-3xl liquid-glass shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-bold text-sky-200">自定义分子 3D 构建器 (SMILES / 连接表)</h3>
+        <button id="closeBuilderBtn" class="text-slate-300 hover:text-white text-sm px-2 py-0.5 rounded-lg hover:bg-white/10">✕</button>
       </div>
-      <div class="p-4 space-y-3 text-xs">
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
         <div class="flex gap-2">
-          <button id="tabSmilesBtn" class="tool-chip active flex-1 py-1.5 rounded-lg font-medium">简易 SMILES 输入</button>
-          <button id="tabConnBtn" class="tool-chip flex-1 py-1.5 rounded-lg font-medium">原子-键连接表</button>
+          <button id="tabSmilesBtn" class="tool-chip active flex-1 py-1.5 rounded-xl font-medium">简易 SMILES 输入</button>
+          <button id="tabConnBtn" class="tool-chip flex-1 py-1.5 rounded-xl font-medium">原子-键连接表</button>
         </div>
 
         <div id="panelSmiles" class="space-y-2">
-          <label class="block text-slate-300">输入 SMILES 表达式（自动按 VSEPR 构建 3D 坐标并补全 H）：</label>
+          <label class="block text-slate-200">输入 SMILES 表达式（自动按 VSEPR 构建 3D 坐标并补全 H）：</label>
           <input id="smilesInput" type="text" value="CC(=O)Oc1ccccc1C(=O)O" placeholder="例如: CCO, c1ccccc1, CC(C)CC(=O)O, C#N"
-            class="w-full mono bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-slate-100 outline-none" />
+            class="liquid-input w-full mono rounded-xl px-3 py-2 text-slate-100 outline-none" />
           <div class="flex flex-wrap gap-1.5 text-[11px]">
             <span class="text-slate-400">示例：</span>
-            <button class="smiles-preset px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300" data-s="CC(C)(C)O">叔丁醇</button>
-            <button class="smiles-preset px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300" data-s="c1ccc(cc1)C#N">苯甲腈</button>
-            <button class="smiles-preset px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300" data-s="CC(=O)N(C)C">DMF</button>
-            <button class="smiles-preset px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300" data-s="C1CC2CCC1C2">降冰片烷</button>
-            <button class="smiles-preset px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300" data-s="O=C(O)CC(O)(CC(=O)O)C(=O)O">柠檬酸</button>
+            <button class="smiles-preset tool-chip px-2 py-0.5 rounded-lg text-sky-300" data-s="CC(C)(C)O">叔丁醇</button>
+            <button class="smiles-preset tool-chip px-2 py-0.5 rounded-lg text-sky-300" data-s="c1ccc(cc1)C#N">苯甲腈</button>
+            <button class="smiles-preset tool-chip px-2 py-0.5 rounded-lg text-sky-300" data-s="CC(=O)N(C)C">DMF</button>
+            <button class="smiles-preset tool-chip px-2 py-0.5 rounded-lg text-sky-300" data-s="C1CC2CCC1C2">降冰片烷</button>
+            <button class="smiles-preset tool-chip px-2 py-0.5 rounded-lg text-sky-300" data-s="O=C(O)CC(O)(CC(=O)O)C(=O)O">柠檬酸</button>
           </div>
         </div>
 
         <div id="panelConn" class="hidden space-y-2">
-          <label class="block text-slate-300">原子列表（每行一个元素）与键连接（原子索引1 原子索引2 键级 1/2/3/1.5）：</label>
-          <textarea id="connInput" rows="7" class="w-full mono bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg p-2.5 text-slate-100 outline-none text-[11px]">C
+          <label class="block text-slate-200">原子列表（每行一个元素）与键连接（原子索引1 原子索引2 键级 1/2/3/1.5）：</label>
+          <textarea id="connInput" rows="7" class="liquid-input w-full mono rounded-xl p-2.5 text-slate-100 outline-none text-[11px]">C
 C
 O
 0 1 1
 1 2 2</textarea>
-          <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+          <label class="flex items-center gap-2 text-slate-200 cursor-pointer">
             <input id="connAutoH" type="checkbox" checked class="rounded" /> 自动按标准价态补全氢原子
           </label>
         </div>
 
         <div>
-          <label class="block text-slate-400 mb-1">自定义名称（可选）：</label>
+          <label class="block text-slate-300 mb-1">自定义名称（可选）：</label>
           <input id="customNameInput" type="text" placeholder="自定义微粒"
-            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 outline-none" />
+            class="liquid-input w-full rounded-xl px-3 py-1.5 text-slate-100 outline-none" />
         </div>
-        <div id="builderErr" class="hidden text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2"></div>
+        <div id="builderErr" class="hidden text-rose-300 bg-rose-500/15 border border-rose-400/35 rounded-xl p-2"></div>
       </div>
-      <div class="px-4 py-3 border-t border-slate-800 flex justify-end gap-2">
-        <button id="cancelBuilderBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">取消</button>
-        <button id="buildSubmitBtn" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">生成 3D 模型</button>
+      <div class="px-4 py-3 border-t border-white/10 flex justify-end gap-2 shrink-0">
+        <button id="cancelBuilderBtn" class="tool-chip px-3 py-1.5 rounded-xl text-xs">取消</button>
+        <button id="buildSubmitBtn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 hover:brightness-110 text-slate-950 font-bold text-xs shadow-lg shadow-sky-500/25">生成 3D 模型</button>
       </div>
     </div>
   </div>
 
-  <!-- CPK Legend & Quick Guide Modal -->
-  <div id="cpkModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-[#0d1526] border border-slate-700 shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-100">国际通用 CPK 配色与半径比例说明</h3>
-        <button id="closeCpkBtn" class="text-slate-400 hover:text-white text-sm px-1.5">✕</button>
+  <!-- CPK Legend & Quick Guide Modal (Liquid Glass) -->
+  <div id="cpkModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md rounded-3xl liquid-glass shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">国际通用 CPK 配色与半径比例说明</h3>
+        <button id="closeCpkBtn" class="text-slate-300 hover:text-white text-sm px-2 py-0.5 rounded-lg hover:bg-white/10">✕</button>
       </div>
-      <div id="cpkLegendBody" class="p-4 grid grid-cols-2 gap-2 text-xs max-h-[70vh] overflow-y-auto"></div>
+      <div id="cpkLegendBody" class="p-4 grid grid-cols-2 gap-2 text-xs max-h-[70dvh] overflow-y-auto"></div>
     </div>
   </div>
 
@@ -3168,6 +3399,7 @@ function buildAndRelax3D(rawAtoms, rawBonds, autoH) {
  * ============================================================================ */
 
 const STATE = {
+  workspace: 'particle', // 'particle' | 'reaction'
   currentMol: null,
   workingMol: null, // mutable positions for single-bond rotation
   analysis: null,
@@ -3188,7 +3420,16 @@ const STATE = {
   selectedBond: -1,
   rotBondIdx: -1,
   rotAngleDeg: 0,
-  customMols: []
+  customMols: [],
+  // Reaction Simulator state
+  currentRxn: null,
+  rxnProgress: 0,
+  rxnPlaying: true,
+  rxnSpeed: 1.0,
+  rxnLoop: true,
+  rxnShowLabels: true,
+  rxnHoldTimer: 0,
+  lastAnimTime: 0
 };
 
 // Three.js Globals
@@ -3219,14 +3460,14 @@ function initThree() {
   controls.maxDistance = 45;
 
   // Studio 3-point + Hemisphere lighting
-  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.72));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.78));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.08);
   keyLight.position.set(8, 12, 10);
   scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.45);
+  const fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.48);
   fillLight.position.set(-10, -4, 6);
   scene.add(fillLight);
-  const rimLight = new THREE.DirectionalLight(0x34d399, 0.32);
+  const rimLight = new THREE.DirectionalLight(0x34d399, 0.34);
   rimLight.position.set(0, 6, -12);
   scene.add(rimLight);
 
@@ -3241,8 +3482,11 @@ function initThree() {
   scene.add(gridHelper);
 
   window.addEventListener('resize', onResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => onResize()).observe(host);
+  }
   setupPointerPicking();
-  animate();
+  requestAnimationFrame(animate);
 }
 
 function onResize() {
@@ -3259,6 +3503,7 @@ function onResize() {
 const SPHERE_GEO = new THREE.SphereGeometry(1, 36, 28);
 const CYL_GEO = new THREE.CylinderGeometry(1, 1, 1, 20, 1);
 const CONE_GEO = new THREE.ConeGeometry(1, 1, 20);
+const TORUS_PULSE_GEO = new THREE.TorusGeometry(0.40, 0.048, 12, 32);
 const LOBE_GEO = (() => {
   // Smooth teardrop lobe along +Y from 0 to 1
   const pts = [];
@@ -3840,7 +4085,7 @@ function fitCameraToMolecule() {
   if (!STATE.workingMol) return;
   let maxR = 1.6;
   STATE.workingMol.atoms.forEach(a => { maxR = Math.max(maxR, V3.len(a.pos)); });
-  const aspectScale = 1 / Math.max(0.65, Math.min(1.1, camera?.aspect || 1));
+  const aspectScale = 1 / Math.max(0.46, Math.min(1.1, camera?.aspect || 1));
   const dist = Math.max(5.2, maxR * (STATE.mirrorOn ? 5.2 * aspectScale : 3.35 * aspectScale));
   camera.fov = 42;
   camera.updateProjectionMatrix();
@@ -3886,8 +4131,32 @@ function updateLabelsOverlay() {
   });
 }
 
-function animate() {
+function animate(now) {
   requestAnimationFrame(animate);
+  const dt = STATE.lastAnimTime ? Math.min(0.05, (now - STATE.lastAnimTime) / 1000) : 0.016;
+  STATE.lastAnimTime = now;
+
+  if (STATE.workspace === 'reaction' && STATE.currentRxn) {
+    if (STATE.rxnPlaying) {
+      if (STATE.rxnHoldTimer > 0) {
+        STATE.rxnHoldTimer -= dt;
+        if (STATE.rxnHoldTimer <= 0) STATE.rxnProgress = 0;
+      } else {
+        STATE.rxnProgress += dt * 0.135 * STATE.rxnSpeed;
+        if (STATE.rxnProgress >= 1) {
+          STATE.rxnProgress = 1;
+          if (STATE.rxnLoop) STATE.rxnHoldTimer = 1.25;
+          else {
+            STATE.rxnPlaying = false;
+            if (typeof syncReactionPlayUI === 'function') syncReactionPlayUI();
+          }
+        }
+      }
+      if (typeof syncReactionProgressUI === 'function') syncReactionProgressUI();
+    }
+    if (typeof renderReactionFrame === 'function') renderReactionFrame(now);
+  }
+
   if (cameraAnim) {
     cameraAnim.t += 0.08;
     const s = 1 - Math.pow(1 - Math.min(1, cameraAnim.t), 3);
@@ -3912,7 +4181,8 @@ function setupPointerPicking() {
   let downPos = { x: 0, y: 0 };
   dom.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
   dom.addEventListener('pointerup', e => {
-    if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+    if (STATE.workspace !== 'particle') return;
+    if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
     const rect = dom.getBoundingClientRect();
     const ndc = new THREE.Vector2(
       ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -4123,18 +4393,18 @@ function renderSidebarTree(filterText = '') {
     if (items.length === 0) continue;
     const isCollapsed = !q && collapsedCats.has(cat.id);
     html += `
-      <div class="rounded-lg bg-slate-900/45 border border-slate-800/70 overflow-hidden">
-        <button data-cat="${cat.id}" class="cat-hdr w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-slate-800/60 transition">
-          <span class="font-semibold text-slate-300 text-[11px]">${cat.name}</span>
-          <span class="text-[10px] text-slate-500 mono">${items.length} ${isCollapsed ? '▸' : '▾'}</span>
+      <div class="rounded-xl liquid-card overflow-hidden">
+        <button data-cat="${cat.id}" class="cat-hdr w-full px-2.5 py-1.5 flex items-center justify-between text-left bg-white/5 hover:bg-white/10 transition">
+          <span class="font-semibold text-slate-200 text-[11px]">${cat.name}</span>
+          <span class="text-[10px] text-slate-400 mono">${items.length} ${isCollapsed ? '▸' : '▾'}</span>
         </button>
-        <div class="${isCollapsed ? 'hidden' : 'divide-y divide-slate-800/40'}">
+        <div class="${isCollapsed ? 'hidden' : 'divide-y divide-white/5'}">
           ${items.map(m => {
             const active = STATE.currentMol?.id === m.id;
             return `
               <button data-molid="${m.id}" class="mol-item ${active ? 'active' : ''} w-full px-2.5 py-1.5 flex items-center justify-between text-left gap-2">
-                <span class="truncate text-slate-200">${m.name}</span>
-                <span class="mono text-[10px] text-sky-400/90 shrink-0">${m._formulaPlain || ''}</span>
+                <span class="truncate text-slate-100">${m.name}</span>
+                <span class="mono text-[10px] text-sky-300/90 shrink-0">${m._formulaPlain || ''}</span>
               </button>
             `;
           }).join('')}
@@ -4142,7 +4412,7 @@ function renderSidebarTree(filterText = '') {
       </div>
     `;
   }
-  if (!html) html = `<div class="text-center text-slate-500 py-8">未找到匹配的化学微粒</div>`;
+  if (!html) html = `<div class="text-center text-slate-400 py-8">未找到匹配的化学微粒</div>`;
   tree.innerHTML = html;
 
   tree.querySelectorAll('.cat-hdr').forEach(btn => {
@@ -4156,6 +4426,7 @@ function renderSidebarTree(filterText = '') {
     btn.addEventListener('click', () => {
       loadParticleById(btn.dataset.molid);
       document.getElementById('leftSidebar').classList.remove('open');
+      document.getElementById('drawerBackdrop')?.classList.add('hidden');
     });
   });
 }
@@ -4449,14 +4720,38 @@ function wireEvents() {
     link.click();
   });
 
-  // Mobile Drawers
+  // Responsive Drawers (<1024px) & Desktop Collapsible Sidebars (>=1024px)
+  const leftEl = document.getElementById('leftSidebar');
+  const rightEl = document.getElementById('rightSidebar');
+  const backdrop = document.getElementById('drawerBackdrop');
+  const syncBackdrop = () => {
+    const anyOpen = leftEl.classList.contains('open') || rightEl.classList.contains('open');
+    backdrop.classList.toggle('hidden', !anyOpen);
+  };
   document.getElementById('toggleLeftBtn').addEventListener('click', () => {
-    document.getElementById('leftSidebar').classList.toggle('open');
-    document.getElementById('rightSidebar').classList.remove('open');
+    if (window.innerWidth >= 1024) {
+      leftEl.classList.toggle('collapsed-desktop');
+      setTimeout(onResize, 260);
+    } else {
+      leftEl.classList.toggle('open');
+      rightEl.classList.remove('open');
+      syncBackdrop();
+    }
   });
   document.getElementById('toggleRightBtn').addEventListener('click', () => {
-    document.getElementById('rightSidebar').classList.toggle('open');
-    document.getElementById('leftSidebar').classList.remove('open');
+    if (window.innerWidth >= 1024) {
+      rightEl.classList.toggle('collapsed-desktop');
+      setTimeout(onResize, 260);
+    } else {
+      rightEl.classList.toggle('open');
+      leftEl.classList.remove('open');
+      syncBackdrop();
+    }
+  });
+  backdrop.addEventListener('click', () => {
+    leftEl.classList.remove('open');
+    rightEl.classList.remove('open');
+    syncBackdrop();
   });
 
   // Custom Builder Modal
@@ -4511,6 +4806,7 @@ function wireEvents() {
       entry._formulaPlain = formatFormulaPlain(counts, 0);
       STATE.customMols.unshift(entry);
       closeBuilder();
+      if (STATE.workspace !== 'particle') switchWorkspace('particle');
       loadParticleById(id);
       document.getElementById('categoryTree').scrollTop = 0;
     } catch (err) {
@@ -4519,7 +4815,7 @@ function wireEvents() {
     }
   });
 
-  // CPK Modal
+  // CPK Modal (Liquid Glass cards)
   const cpkModal = document.getElementById('cpkModal');
   document.getElementById('openCpkBtn').addEventListener('click', () => {
     const body = document.getElementById('cpkLegendBody');
@@ -4528,11 +4824,11 @@ function wireEvents() {
       const info = ELEMENTS[el];
       const hex = '#' + info.color.toString(16).padStart(6, '0');
       return `
-        <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+        <div class="flex items-center justify-between liquid-card rounded-xl px-2.5 py-2">
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded-full border border-white/20 shrink-0" style="background:${hex}"></span>
+            <span class="w-4 h-4 rounded-full border border-white/30 shrink-0 shadow" style="background:${hex}"></span>
             <div>
-              <div class="font-semibold text-slate-200">${el} · ${info.name}</div>
+              <div class="font-semibold text-slate-100">${el} · ${info.name}</div>
               <div class="text-[10px] text-slate-400">共价 ${(info.cov*100).toFixed(0)}pm / vdW ${(info.vdw*100).toFixed(0)}pm</div>
             </div>
           </div>
@@ -4545,6 +4841,989 @@ function wireEvents() {
   cpkModal.addEventListener('click', e => { if (e.target === cpkModal) cpkModal.classList.add('hidden'); });
 }
 
+/* ============================================================================
+ * PART 4: 3D CHEMICAL REACTION MECHANISM SIMULATOR (ORGANIC & INORGANIC)
+ * ============================================================================ */
+const rxnSmooth = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+const rxnSeg = (t, a, b) => rxnSmooth((t - a) / (b - a));
+const rxnLerp = (a, b, s) => a + (b - a) * s;
+
+function rxnCone3(center, axisU, r, thetaDeg, phi0Deg = 0) {
+  const u = V3.norm(axisU);
+  const p1 = V3.anyPerp(u);
+  const p2 = V3.cross(u, p1);
+  const cT = Math.cos(thetaDeg * DEG), sT = Math.sin(thetaDeg * DEG);
+  return [0, 1, 2].map(k => {
+    const phi = (phi0Deg + k * 120) * DEG;
+    const rad = V3.add(V3.scale(p1, Math.cos(phi)), V3.scale(p2, Math.sin(phi)));
+    return V3.add(center, V3.scale(V3.add(V3.scale(u, cT), V3.scale(rad, sT)), r));
+  });
+}
+
+function rxnEvalKeyframes(kfs, t) {
+  const interpItem = (p0, p1, s) => {
+    if (typeof p0[0] === 'number') {
+      return p0.map((v, idx) => v + (p1[idx] - v) * s);
+    }
+    return p0.map((pt, idx) => [
+      pt[0] + (p1[idx][0] - pt[0]) * s,
+      pt[1] + (p1[idx][1] - pt[1]) * s,
+      pt[2] + (p1[idx][2] - pt[2]) * s
+    ]);
+  };
+  if (t <= kfs[0][0]) return kfs[0][1];
+  for (let i = 0; i < kfs.length - 1; i++) {
+    const [t0, p0] = kfs[i], [t1, p1] = kfs[i + 1];
+    if (t <= t1) {
+      const s = rxnSmooth((t - t0) / (t1 - t0));
+      return interpItem(p0, p1, s);
+    }
+  }
+  return kfs[kfs.length - 1][1];
+}
+
+const REACTIONS = [
+  // -------------------- 有机化学反应 (9) --------------------
+  {
+    id: 'rxn_ch4_cl2', name: '甲烷的氯代反应', cat: 'org', type: '自由基取代',
+    equation: 'CH₄ + Cl₂ ⟶ CH₃Cl + HCl', conditions: '光照 (hν)',
+    desc: '烷烃经典取代机理：光照下 Cl–Cl 均裂产生氯自由基，夺取甲烷上的氢生成 HCl 与甲基自由基，随后结合另一氯原子生成一氯甲烷。',
+    atoms: [{el:'C'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'Cl'},{el:'Cl'}],
+    evalPos: t => {
+      const cx = rxnLerp(-1.4, -1.1, t), c = [cx, 0, 0];
+      const coneAng = t < 0.5 ? rxnLerp(70.53, 86, rxnSeg(t, 0.15, 0.5)) : rxnLerp(86, 70.53, rxnSeg(t, 0.5, 0.92));
+      const tri = rxnCone3(c, [-1, 0, 0], 1.09, coneAng, 0);
+      const h1  = rxnEvalKeyframes([[0,[cx+1.09,0,0]], [0.42,[0.35,0.45,0]], [0.68,[1.55,1.45,0]], [1.0,[2.10,1.55,0]]], t);
+      const cl5 = rxnEvalKeyframes([[0,[2.55,0.45,0]], [0.42,[1.65,0.85,0]], [0.68,[2.82,1.45,0]], [1.0,[3.37,1.55,0]]], t);
+      const cl6 = rxnEvalKeyframes([[0,[4.35,1.25,0]], [0.35,[3.1,-1.5,0.8]], [0.68,[1.35,-0.8,0.4]], [1.0,[cx+1.77,0,0]]], t);
+      return [c, h1, ...tri, cl5, cl6];
+    },
+    bonds: [
+      { a:0, b:2, role:'static', orderStart:1, orderEnd:1 },
+      { a:0, b:3, role:'static', orderStart:1, orderEnd:1 },
+      { a:0, b:4, role:'static', orderStart:1, orderEnd:1 },
+      { a:5, b:6, role:'break', orderStart:1, breakRange:[0.10, 0.38], label:'Cl—Cl 均裂' },
+      { a:0, b:1, role:'break', orderStart:1, breakRange:[0.20, 0.48], label:'C—H 断裂' },
+      { a:1, b:5, role:'form',  orderEnd:1,   formRange:[0.35, 0.65],  label:'H—Cl 生成' },
+      { a:0, b:6, role:'form',  orderEnd:1,   formRange:[0.60, 0.94],  label:'C—Cl 生成' }
+    ],
+    electronFlows: [{ from:5, to:1, t0:0.22, t1:0.50 }, { from:6, to:0, t0:0.60, t1:0.88 }],
+    stages: [
+      { t0:0.00, t1:0.25, title:'链引发 · Cl₂ 光照均裂', detail:'光照提供能量使 Cl—Cl 非极性键均裂，产生高活性氯自由基 ·Cl。' },
+      { t0:0.25, t1:0.62, title:'夺氢阶段 · 形成 HCl 与 ·CH₃', detail:'·Cl 夺取 CH₄ 中的 1 个 H 原子（C—H 断裂），生成 HCl，碳短暂趋近平面 sp² 自由基。' },
+      { t0:0.62, t1:1.00, title:'链增长 · 生成 CH₃Cl', detail:'另一氯原子从正面与 ·CH₃ 结合形成更长的 C—Cl 键（177 pm），恢复四面体构型。' }
+    ]
+  },
+  {
+    id: 'rxn_c2h4_br2', name: '乙烯与溴的亲电加成', cat: 'org', type: '亲电加成 (反式)',
+    equation: 'CH₂=CH₂ + Br₂ ⟶ BrCH₂–CH₂Br', conditions: '溴水 / CCl₄ 溶液',
+    desc: '高电子云密度的 C=C π 键极化 Br₂ 分子：首先一侧生成溴鎓过渡态并断开 Br–Br，随后 Br⁻ 从背面（反式）开环进攻另一碳原子，平面 sp² 转化为四面体 sp³。',
+    atoms: [{el:'C'},{el:'C'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'Br'},{el:'Br'}],
+    evalPos: t => {
+      const cx = rxnLerp(0.67, 0.77, rxnSeg(t, 0.2, 0.95));
+      const c1 = [-cx, 0, 0], c2 = [cx, 0, 0];
+      const yTilt1 = rxnLerp(0, -0.52, rxnSeg(t, 0.25, 0.92));
+      const xOut1  = rxnLerp(0.54, 0.36, rxnSeg(t, 0.25, 0.92));
+      const zSpan1 = rxnLerp(1.08*Math.sqrt(3)/2, 0.89, rxnSeg(t, 0.25, 0.92));
+      const yTilt2 = rxnLerp(0, +0.52, rxnSeg(t, 0.45, 0.95));
+      const xOut2  = rxnLerp(0.54, 0.36, rxnSeg(t, 0.45, 0.95));
+      const zSpan2 = rxnLerp(1.08*Math.sqrt(3)/2, 0.89, rxnSeg(t, 0.45, 0.95));
+      const br6 = rxnEvalKeyframes([[0,[0,2.6,0]], [0.40,[0,1.72,0]], [0.70,[-0.85,1.82,0]], [1.0,[-1.42,1.83,0]]], t);
+      const br7 = rxnEvalKeyframes([[0,[0,4.88,0]], [0.35,[1.9,3.1,1.6]], [0.68,[2.3,-1.2,1.5]], [1.0,[1.42,-1.83,0]]], t);
+      return [c1, c2, [-cx-xOut1,yTilt1,zSpan1],[-cx-xOut1,yTilt1,-zSpan1], [cx+xOut2,yTilt2,zSpan2],[cx+xOut2,yTilt2,-zSpan2], br6, br7];
+    },
+    bonds: [
+      { a:0,b:1,role:'pi-break',orderStart:2,orderEnd:1,breakRange:[0.35,0.72], label:'C=C π键断裂' },
+      { a:0,b:2,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:3,role:'static',orderStart:1,orderEnd:1 },
+      { a:1,b:4,role:'static',orderStart:1,orderEnd:1 },{ a:1,b:5,role:'static',orderStart:1,orderEnd:1 },
+      { a:6,b:7,role:'break',orderStart:1,breakRange:[0.25,0.52], label:'Br—Br 异裂' },
+      { a:0,b:6,role:'form',orderEnd:1,formRange:[0.35,0.72], label:'C₁—Br 生成' },
+      { a:1,b:7,role:'form',orderEnd:1,formRange:[0.62,0.95], label:'反式 C₂—Br 生成' }
+    ],
+    electronFlows: [{ from:0, to:6, t0:0.25, t1:0.55 }, { from:7, to:1, t0:0.60, t1:0.90 }],
+    stages: [
+      { t0:0.00, t1:0.32, title:'诱导极化 · Br₂ 接近 π 电子云', detail:'原本非极性的 Br₂ 受乙烯 π 电子云排斥发生极化，靠近双键一端显正电性 δ⁺。' },
+      { t0:0.32, t1:0.68, title:'π键与 Br–Br 断裂 · 溴鎓过渡', detail:'乙烯 π 键断裂并与上方 Br⁺ 成键，同时 Br—Br 键异裂释放 Br⁻。' },
+      { t0:0.68, t1:1.00, title:'反式开环 · 生成 1,2-二溴乙烷', detail:'Br⁻ 从 C₂ 背面反式进攻成键，两碳原子从平面 sp² 舒展为空间交错的四面体 sp³。' }
+    ]
+  },
+  {
+    id: 'rxn_c2h4_h2', name: '乙烯催化加氢', cat: 'org', type: '催化加氢 (还原)',
+    equation: 'CH₂=CH₂ + H₂ ⟶ CH₃–CH₃', conditions: 'Ni / Pd 催化, Δ',
+    desc: 'H₂ 在金属催化剂表面活化断键，同侧（顺式）加到乙烯双键两端，π 键断裂使 6 原子平面构型转变为三维乙烷分子。',
+    atoms: [{el:'C'},{el:'C'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'}],
+    evalPos: t => {
+      const cx = rxnLerp(0.67, 0.77, rxnSeg(t, 0.25, 0.9));
+      const yTilt = rxnLerp(0, -0.51, rxnSeg(t, 0.25, 0.9));
+      const xOut  = rxnLerp(0.54, 0.36, rxnSeg(t, 0.25, 0.9));
+      const zSpan = rxnLerp(1.08*Math.sqrt(3)/2, 0.89, rxnSeg(t, 0.25, 0.9));
+      const hx = rxnLerp(0.37, 1.13, rxnSeg(t, 0.25, 0.92));
+      const hy = rxnEvalKeyframes([[0,[2.6]], [0.45,[1.48]], [1.0,[1.03]]], t)[0];
+      return [[-cx,0,0],[cx,0,0], [-cx-xOut,yTilt,zSpan],[-cx-xOut,yTilt,-zSpan], [cx+xOut,yTilt,zSpan],[cx+xOut,yTilt,-zSpan], [-hx,hy,0],[hx,hy,0]];
+    },
+    bonds: [
+      { a:0,b:1,role:'pi-break',orderStart:2,orderEnd:1,breakRange:[0.30,0.72], label:'C=C π键断裂' },
+      { a:0,b:2,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:3,role:'static',orderStart:1,orderEnd:1 },
+      { a:1,b:4,role:'static',orderStart:1,orderEnd:1 },{ a:1,b:5,role:'static',orderStart:1,orderEnd:1 },
+      { a:6,b:7,role:'break',orderStart:1,breakRange:[0.25,0.62], label:'H—H 断裂' },
+      { a:0,b:6,role:'form',orderEnd:1,formRange:[0.42,0.88], label:'C₁—H 生成' },
+      { a:1,b:7,role:'form',orderEnd:1,formRange:[0.42,0.88], label:'C₂—H 生成' }
+    ],
+    stages: [
+      { t0:0.00, t1:0.30, title:'吸附活化 · H₂ 接近双键平面', detail:'H₂ 分子在催化剂表面接近乙烯双键上方，H—H 键开始松弛伸长。' },
+      { t0:0.30, t1:0.70, title:'协同顺式加成 · π键与 H–H 断裂', detail:'C=C 中的 π 键与 H—H 键协同断裂，4 个原有 H 原子向下方压弯（sp² → sp³）。' },
+      { t0:0.70, t1:1.00, title:'构型完成 · 生成乙烷 CH₃–CH₃', detail:'形成两个 C—H 新单键，碳碳键伸长至 154 pm，进入三维四面体构型。' }
+    ]
+  },
+  {
+    id: 'rxn_c2h2_h2', name: '乙炔选择性加氢制乙烯', cat: 'org', type: '炔烃部分加成',
+    equation: 'HC≡CH + H₂ ⟶ CH₂=CH₂', conditions: 'Lindlar 催化剂',
+    desc: '直观展示杂化状态与键角的剧变：乙炔 C≡C 三键打开 1 条 π 键并与 H₂ 顺式加成，直线形（180° sp）分子立刻“弯折”成平面三角形（120° sp²）乙烯。',
+    atoms: [{el:'C'},{el:'C'},{el:'H'},{el:'H'},{el:'H'},{el:'H'}],
+    evalPos: t => {
+      const cx = rxnLerp(0.60, 0.67, rxnSeg(t, 0.2, 0.9));
+      const ang = rxnLerp(0, -60 * DEG, rxnSeg(t, 0.25, 0.92));
+      const len = rxnLerp(1.06, 1.08, rxnSeg(t, 0.25, 0.92));
+      const h2 = [-cx - len*Math.cos(ang), len*Math.sin(ang), 0];
+      const h3 = [ cx + len*Math.cos(ang), len*Math.sin(ang), 0];
+      const h4 = rxnEvalKeyframes([[0,[-0.37,2.6,0]], [0.5,[-0.75,1.45,0]], [1.0,[-cx-1.08*0.5, 1.08*Math.sqrt(3)/2, 0]]], t);
+      const h5 = rxnEvalKeyframes([[0,[ 0.37,2.6,0]], [0.5,[ 0.75,1.45,0]], [1.0,[ cx+1.08*0.5, 1.08*Math.sqrt(3)/2, 0]]], t);
+      return [[-cx,0,0],[cx,0,0], h2, h3, h4, h5];
+    },
+    bonds: [
+      { a:0,b:1,role:'pi-break',orderStart:3,orderEnd:2,breakRange:[0.30,0.72], label:'C≡C 1条π键断裂' },
+      { a:0,b:2,role:'static',orderStart:1,orderEnd:1 },{ a:1,b:3,role:'static',orderStart:1,orderEnd:1 },
+      { a:4,b:5,role:'break',orderStart:1,breakRange:[0.25,0.60], label:'H—H 断裂' },
+      { a:0,b:4,role:'form',orderEnd:1,formRange:[0.40,0.88], label:'C₁—H 生成' },
+      { a:1,b:5,role:'form',orderEnd:1,formRange:[0.40,0.88], label:'C₂—H 生成' }
+    ],
+    stages: [
+      { t0:0.00, t1:0.30, title:'直线形乙炔 (sp 杂化 180°)', detail:'H—C≡C—H 四原子严格共线，含 1 个 σ 键和 2 个相互垂直的 π 键。' },
+      { t0:0.30, t1:0.72, title:'三键打开 1 个 π 键 · 键角弯折', detail:'H—H 断裂并从一侧顺式加成，碳原子杂化由 sp 转向 sp²，两个末端 H 向下弯折。' },
+      { t0:0.72, t1:1.00, title:'生成平面乙烯 (sp² 杂化 120°)', detail:'6 个原子全共面，C=C 键长为 134 pm，键角固定为 120°。' }
+    ]
+  },
+  {
+    id: 'rxn_ethanol_elim', name: '乙醇消去制乙烯', cat: 'org', type: '消去反应 (脱水)',
+    equation: 'CH₃CH₂OH ⟶ CH₂=CH₂↑ + H₂O', conditions: '浓 H₂SO₄, 170°C',
+    desc: '分子内脱水消去：断去 α-碳上的 C–OH 键及相邻 β-碳上的 C–H 键生成 H₂O，同时两碳之间形成新的 π 键得到平面乙烯。',
+    atoms: [{el:'C'},{el:'C'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'O'},{el:'H'}],
+    evalPos: t => {
+      const cx = rxnLerp(0.77, 0.67, rxnSeg(t, 0.25, 0.92));
+      const sq = Math.sqrt(3)/2;
+      const h2 = rxnEvalKeyframes([[0,[-1.13,-1.03,0]], [0.5,[-1.25,-1.0,0]], [1.0,[-1.21,-1.08*sq,0]]], t);
+      const h3 = rxnEvalKeyframes([[0,[-1.13,0.51,-0.89]], [0.5,[-1.30,0.85,-0.55]], [1.0,[-1.21,1.08*sq,0]]], t);
+      const h5 = rxnEvalKeyframes([[0,[1.13,-0.51,0.89]], [0.5,[1.30,-0.85,0.55]], [1.0,[1.21,-1.08*sq,0]]], t);
+      const h6 = rxnEvalKeyframes([[0,[1.13,-0.51,-0.89]], [0.5,[1.45,0.35,-0.75]], [1.0,[1.21,1.08*sq,0]]], t);
+      const oFin = [0.2, 3.0, 0], hAng = 52.25 * DEG;
+      const h4 = rxnEvalKeyframes([[0,[-1.13,0.51,0.89]], [0.48,[-0.45,1.65,1.05]], [1.0,[oFin[0]-0.96*Math.sin(hAng), oFin[1]+0.96*Math.cos(hAng), 0]]], t);
+      const o7 = rxnEvalKeyframes([[0,[1.24,1.35,0]], [0.48,[1.15,2.28,0.2]], [1.0,oFin]], t);
+      const h8 = rxnEvalKeyframes([[0,[2.15,1.55,0]], [0.48,[1.95,2.55,0.2]], [1.0,[oFin[0]+0.96*Math.sin(hAng), oFin[1]+0.96*Math.cos(hAng), 0]]], t);
+      return [[-cx,0,0], [cx,0,0], h2, h3, h4, h5, h6, o7, h8];
+    },
+    bonds: [
+      { a:0,b:1,role:'pi-form',orderStart:1,orderEnd:2,formRange:[0.42,0.86], label:'C=C π键生成' },
+      { a:0,b:2,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:3,role:'static',orderStart:1,orderEnd:1 },
+      { a:1,b:5,role:'static',orderStart:1,orderEnd:1 },{ a:1,b:6,role:'static',orderStart:1,orderEnd:1 },
+      { a:7,b:8,role:'static',orderStart:1,orderEnd:1 },
+      { a:1,b:7,role:'break',orderStart:1,breakRange:[0.22,0.58], label:'C—OH 断裂' },
+      { a:0,b:4,role:'break',orderStart:1,breakRange:[0.28,0.62], label:'β-C—H 断裂' },
+      { a:4,b:7,role:'form',orderEnd:1,formRange:[0.55,0.92], label:'H—OH (H₂O) 生成' }
+    ],
+    stages: [
+      { t0:0.00, t1:0.25, title:'乙醇初始四面体构型', detail:'两个碳原子均为 sp³ 杂化，β-碳连有 3 个 H，α-碳连有 –OH 与 2 个 H。' },
+      { t0:0.25, t1:0.64, title:'断键阶段 · 脱去 –OH 与 β-H', detail:'170°C 浓硫酸作用下，C₂—O 与 β-C₁—H 键相继断裂，同时碳碳键开始缩短并生成 π 键。' },
+      { t0:0.64, t1:1.00, title:'π键闭合 · 生成乙烯与水', detail:'剩余 6 个原子压平为共面 CH₂=CH₂（120°），脱下的 H 与 OH 结合为 V 形 H₂O。' }
+    ]
+  },
+  {
+    id: 'rxn_ethanol_ox', name: '乙醇催化氧化制乙醛', cat: 'org', type: '催化氧化 (去氢)',
+    equation: '2 CH₃CH₂OH + O₂ ⟶ 2 CH₃CHO + 2 H₂O', conditions: 'Cu / Ag, Δ',
+    desc: '严格守恒的催化氧化：O₂ 断键激活并与两分子乙醇反应，每分子乙醇断去羟基上的 O–H 和 α-碳上的 C–H 形成 H₂O，同时 C–O 单键升格为 C=O 醛基双键！',
+    atoms: [
+      {el:'C'},{el:'C'},{el:'O'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},
+      {el:'O'},{el:'O'},
+      {el:'C'},{el:'C'},{el:'O'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'}
+    ],
+    evalPos: t => {
+      const buildHalf = sgn => {
+        const c0 = [sgn * rxnLerp(4.0, 3.85, t), 0.35, 0];
+        const c1 = [sgn * rxnLerp(2.7, 2.55, t), -0.42, 0];
+        const o2 = [sgn * 1.95, rxnLerp(-1.60, -1.45, t), 0];
+        const meH = rxnCone3(c0, [sgn * -1, 0.5, 0], 1.09, 70.53, 15);
+        const hStay = rxnEvalKeyframes([[0,[c1[0]-sgn*0.35, c1[1]+0.45, 0.91]], [0.5,[c1[0]-sgn*0.48, c1[1]+0.72, 0.55]], [1,[c1[0]-sgn*0.60, c1[1]+0.90, 0]]], t);
+        const oTgt = [sgn * 1.25, 2.45, 0], hA = 52.25 * DEG;
+        const oCur = rxnEvalKeyframes([[0,[sgn*0.605,0.75,0]], [0.45,[sgn*1.05,1.55,0]], [1,oTgt]], t);
+        const h3 = rxnEvalKeyframes([[0,[o2[0]-sgn*0.92, o2[1]-0.25, 0]], [0.42,[sgn*0.65,-0.95,1.25]], [0.72,[oCur[0]+sgn*0.45, oCur[1]-0.25, 1.35]], [1,[oTgt[0]+sgn*0.96*Math.sin(hA), oTgt[1]-0.96*Math.cos(hA), 0]]], t);
+        const h4 = rxnEvalKeyframes([[0,[c1[0]-sgn*0.35, c1[1]+0.45,-0.91]], [0.50,[sgn*1.95, 1.35,-1.05]], [0.78,[oCur[0]-sgn*0.75, oCur[1]-0.75,-0.55]], [1,[oTgt[0]-sgn*0.96*Math.sin(hA), oTgt[1]-0.96*Math.cos(hA), 0]]], t);
+        return [c0, c1, o2, h3, h4, hStay, ...meH];
+      };
+      const o9  = rxnEvalKeyframes([[0,[-0.605,0.75,0]], [0.45,[-1.05,1.55,0]], [1,[-1.25,2.45,0]]], t);
+      const o10 = rxnEvalKeyframes([[0,[ 0.605,0.75,0]], [0.45,[ 1.05,1.55,0]], [1,[ 1.25,2.45,0]]], t);
+      return [...buildHalf(-1), o9, o10, ...buildHalf(+1)];
+    },
+    bonds: [
+      { a:0,b:1,role:'static',orderStart:1,orderEnd:1 },{ a:1,b:2,role:'pi-form',orderStart:1,orderEnd:2,formRange:[0.48,0.88], label:'C=O π键生成' },
+      { a:1,b:5,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:6,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:7,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:8,role:'static',orderStart:1,orderEnd:1 },
+      { a:2,b:3,role:'break',orderStart:1,breakRange:[0.22,0.55], label:'O—H 断裂' },{ a:1,b:4,role:'break',orderStart:1,breakRange:[0.28,0.62], label:'α-C—H 断裂' },
+      { a:9,b:10,role:'break',orderStart:2,breakRange:[0.18,0.52], label:'O=O 双键断裂' },
+      { a:3,b:9,role:'form',orderEnd:1,formRange:[0.58,0.92], label:'O—H (H₂O)' },{ a:4,b:9,role:'form',orderEnd:1,formRange:[0.58,0.92] },
+      { a:11,b:12,role:'static',orderStart:1,orderEnd:1 },{ a:12,b:13,role:'pi-form',orderStart:1,orderEnd:2,formRange:[0.48,0.88] },
+      { a:12,b:16,role:'static',orderStart:1,orderEnd:1 },{ a:11,b:17,role:'static',orderStart:1,orderEnd:1 },{ a:11,b:18,role:'static',orderStart:1,orderEnd:1 },{ a:11,b:19,role:'static',orderStart:1,orderEnd:1 },
+      { a:13,b:14,role:'break',orderStart:1,breakRange:[0.22,0.55] },{ a:12,b:15,role:'break',orderStart:1,breakRange:[0.28,0.62] },
+      { a:14,b:10,role:'form',orderEnd:1,formRange:[0.58,0.92] },{ a:15,b:10,role:'form',orderEnd:1,formRange:[0.58,0.92] }
+    ],
+    stages: [
+      { t0:0.00, t1:0.25, title:'O₂ 解离活化', detail:'铜催化下，O₂ 分子断键并活化（提示：只有连有 α-H 的醇才能被氧化为醛/酮）。' },
+      { t0:0.25, t1:0.64, title:'双脱氢断键 · 断 O–H 与 α-C–H', detail:'两分子乙醇均断去羟基氢与 α-碳上的 1 个氢，与氧结合；α-碳由 sp³ 转为平面 sp²。' },
+      { t0:0.64, t1:1.00, title:'醛基形成 · 生成 2 CH₃CHO + 2 H₂O', detail:'C—O 键级升为 C=O 双键（醛基），同时放出两分子 H₂O。' }
+    ]
+  },
+  {
+    id: 'rxn_ester', name: '乙酸与乙醇酯化 (¹⁸O示踪)', cat: 'org', type: '酯化反应 (酸脱羟基醇脱氢)',
+    equation: 'CH₃COOH + H¹⁸OC₂H₅ ⇌ CH₃CO¹⁸OC₂H₅ + H₂O', conditions: '浓 H₂SO₄, Δ',
+    desc: '经典同位素示踪实验：乙醇氧原子（标注 ¹⁸O）保留在生成的乙酸乙酯中！动画清晰区分“酸脱羟基 C–OH”与“醇脱氢 ¹⁸O–H”。',
+    atoms: [{el:'C'},{el:'C'},{el:'O'},{el:'O'},{el:'H'},{el:'H'},{el:'H'},{el:'H'}, {el:'O',tag:'¹⁸O'},{el:'H'},{el:'C'},{el:'C'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'}],
+    evalPos: t => {
+      const meH = pos => rxnCone3(pos, [1,0,0], 1.09, 70.53, 0);
+      const makeEthyl = (oPos, rotZRad) => {
+        const c10L = [1.15,-0.80,0], c11L = [2.45,-0.05,0];
+        const u1 = V3.norm(V3.sub([0,0,0], c10L)), u2 = V3.norm(V3.sub(c11L, c10L));
+        const bis = V3.norm(V3.add(u1, u2)), pn = V3.norm(V3.cross(u1, u2)), h = TETRA_ANGLE/2;
+        const h10a = V3.add(c10L, V3.scale(V3.add(V3.scale(bis,-Math.cos(h)), V3.scale(pn, Math.sin(h))), 1.09));
+        const h10b = V3.add(c10L, V3.scale(V3.add(V3.scale(bis,-Math.cos(h)), V3.scale(pn,-Math.sin(h))), 1.09));
+        const h11  = rxnCone3(c11L, V3.sub(c10L, c11L), 1.09, 70.53, 30);
+        const rotZ = (p, r) => [p[0]*Math.cos(r)-p[1]*Math.sin(r), p[0]*Math.sin(r)+p[1]*Math.cos(r), p[2]];
+        return [c10L, c11L, h10a, h10b, ...h11].map(p => V3.add(oPos, rotZ(p, rotZRad)));
+      };
+      const c0 = rxnEvalKeyframes([[0,[-3.2,0.1,0]],[0.5,[-2.6,0.1,0]],[1,[-2.6,0.2,0]]], t);
+      const c1 = rxnEvalKeyframes([[0,[-1.7,0.1,0]],[0.5,[-1.1,0.1,0]],[1,[-1.1,0.2,0]]], t);
+      const o2 = rxnEvalKeyframes([[0,[-1.1,1.15,0]],[0.5,[-0.6,1.22,0]],[1,[-0.5,1.25,0]]], t);
+      const o3 = rxnEvalKeyframes([[0,[-1.1,-1.10,0]],[0.5,[-0.9,-1.75,0.45]],[1,[-1.2,-3.0,0]]], t);
+      const h4 = rxnEvalKeyframes([[0,[-0.15,-1.10,0]],[0.5,[-0.1,-2.15,0.5]],[1,[-1.2+0.96*Math.sin(52.25*DEG),-3.0-0.96*Math.cos(52.25*DEG),0]]], t);
+      const o8 = rxnEvalKeyframes([[0,[1.85,0.15,0]],[0.5,[0.35,-0.25,0]],[1,[-0.45,-0.95,0]]], t);
+      const h9 = rxnEvalKeyframes([
+        [0,   [1.05, 0.68, 0]],
+        [0.25,[0.75, 0.15,-0.88]],
+        [0.65,[-0.65,-2.25,-0.95]],
+        [0.85,[-1.95,-3.30,-0.40]],
+        [1,   [-1.2-0.96*Math.sin(52.25*DEG),-3.0-0.96*Math.cos(52.25*DEG),0]]
+      ], t);
+      return [c0, c1, o2, o3, h4, ...meH(c0), o8, h9, ...makeEthyl(o8, rxnLerp(0, 12*DEG, t))];
+    },
+    bonds: [
+      { a:0,b:1,role:'static',orderStart:1,orderEnd:1 },{ a:1,b:2,role:'static',orderStart:2,orderEnd:2 },
+      { a:0,b:5,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:6,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:7,role:'static',orderStart:1,orderEnd:1 },
+      { a:3,b:4,role:'static',orderStart:1,orderEnd:1 },{ a:8,b:10,role:'static',orderStart:1,orderEnd:1 },{ a:10,b:11,role:'static',orderStart:1,orderEnd:1 },
+      { a:10,b:12,role:'static',orderStart:1,orderEnd:1 },{ a:10,b:13,role:'static',orderStart:1,orderEnd:1 },
+      { a:11,b:14,role:'static',orderStart:1,orderEnd:1 },{ a:11,b:15,role:'static',orderStart:1,orderEnd:1 },{ a:11,b:16,role:'static',orderStart:1,orderEnd:1 },
+      { a:1,b:3,role:'break',orderStart:1,breakRange:[0.25,0.62], label:'酸脱羟基 C—OH' },
+      { a:8,b:9,role:'break',orderStart:1,breakRange:[0.25,0.62], label:'醇脱氢 ¹⁸O—H' },
+      { a:1,b:8,role:'form',orderEnd:1,formRange:[0.42,0.88], label:'酯键 C—¹⁸O 生成' },
+      { a:3,b:9,role:'form',orderEnd:1,formRange:[0.52,0.92], label:'H—OH (H₂O) 生成' }
+    ],
+    electronFlows: [{ from:8, to:1, t0:0.20, t1:0.55 }],
+    stages: [
+      { t0:0.00, t1:0.25, title:'亲核接近 · ¹⁸O 标记乙醇进攻', detail:'乙醇分子中含孤电子对的 ¹⁸O 氧原子从背面接近乙酸羧基碳。' },
+      { t0:0.25, t1:0.65, title:'关键断键 · 酸脱羟基、醇脱氢', detail:'乙酸断裂 C—OH 单键，乙醇断裂 ¹⁸O—H 单键，而非乙酸脱 H！' },
+      { t0:0.65, t1:1.00, title:'产物生成 · ¹⁸O 留在乙酸乙酯中', detail:'生成含 ¹⁸O 的酯键与普通 H₂O（示踪证明酯化断键规则）。' }
+    ]
+  },
+  {
+    id: 'rxn_sn2', name: '卤代烃 Sₙ2 亲核取代 (构型翻转)', cat: 'org', type: '双分子亲核取代',
+    equation: 'CH₃Br + OH⁻ ⟶ CH₃OH + Br⁻', conditions: 'NaOH 水溶液 / 极性非质子溶剂',
+    desc: '经典的瓦尔登（Walden）构型翻转！OH⁻ 必须从 C–Br 键背面 180° 进攻碳原子，经五配位平面过渡态，使 3 个 H 原子如雨伞被风吹翻一样完全反转！',
+    atoms: [{el:'C'},{el:'H'},{el:'H'},{el:'H'},{el:'Br'},{el:'O'},{el:'H'}],
+    evalPos: t => {
+      const coneCos = rxnLerp(1/3, -1/3, rxnSeg(t, 0.2, 0.8));
+      const sinA = Math.sqrt(Math.max(0, 1 - coneCos*coneCos));
+      const hs = [0,1,2].map(k => [1.09*coneCos, 1.09*sinA*Math.cos(k*120*DEG), 1.09*sinA*Math.sin(k*120*DEG)]);
+      const br = [rxnLerp(-1.94, -4.0, rxnSeg(t, 0.25, 0.95)), 0, 0];
+      const ox = rxnLerp(3.9, 1.43, rxnSeg(t, 0.05, 0.85));
+      return [[0,0,0], ...hs, br, [ox,0,0], [ox+0.96*Math.cos(71*DEG), 0.96*Math.sin(71*DEG), 0]];
+    },
+    bonds: [
+      { a:0,b:1,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:2,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:3,role:'static',orderStart:1,orderEnd:1 },
+      { a:5,b:6,role:'static',orderStart:1,orderEnd:1 },
+      { a:0,b:4,role:'break',orderStart:1,breakRange:[0.35,0.72], label:'C—Br 离去' },
+      { a:0,b:5,role:'form',orderEnd:1,formRange:[0.28,0.68], label:'HO—C 背面进攻' }
+    ],
+    electronFlows: [{ from:5, to:0, t0:0.15, t1:0.55 }],
+    stages: [
+      { t0:0.00, t1:0.32, title:'背面 180° 亲核进攻', detail:'OH⁻ 避开体积较大、带负电性的 Br，沿着 C—Br 键背面 180° 轴线靠近碳原子。' },
+      { t0:0.32, t1:0.68, title:'五配位三角双锥过渡态', detail:'O···C···Br 呈直线，3 个 C—H 键被迫压平至同一竖直平面（120°），键同时部分生成与断裂。' },
+      { t0:0.68, t1:1.00, title:'“雨伞翻转”完成 · Br⁻ 离去', detail:'Br⁻ 完全离去，三个 H 向左翻转为标准甲醇四面体构型。' }
+    ]
+  },
+  {
+    id: 'rxn_nitration', name: '苯的硝化反应 (亲电取代)', cat: 'org', type: '芳香亲电取代',
+    equation: 'C₆H₆ + HNO₃ ⟶ C₆H₅NO₂ + H₂O', conditions: '浓 H₂SO₄, 50~60°C',
+    desc: '硝基正离子（来自浓硝酸）亲电进攻苯环，受攻碳短暂鼓起呈四面体（破坏芳香性），随后脱去质子 H⁺ 与 OH⁻ 结合成水并恢复苯环大 π 键平面！',
+    atoms: [
+      {el:'C'},{el:'C'},{el:'C'},{el:'C'},{el:'C'},{el:'C'},
+      {el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},{el:'H'},
+      {el:'N'},{el:'O'},{el:'O'},{el:'O'},{el:'H'}
+    ],
+    evalPos: t => {
+      const r = 1.40;
+      const ringC = [0,1,2,3,4,5].map(k => [r*Math.cos(k*60*DEG)-1.1, r*Math.sin(k*60*DEG), 0]);
+      const ringH = [1,2,3,4,5].map(k => [(r+1.08)*Math.cos(k*60*DEG)-1.1, (r+1.08)*Math.sin(k*60*DEG), 0]);
+      const n12 = rxnEvalKeyframes([[0,[4.15,0.25,0]], [0.45,[1.45,0.15,0.85]], [1,[r-1.1+1.47,0,0]]], t);
+      const o13 = V3.add(n12, [1.22*Math.cos(60*DEG), 1.22*Math.sin(60*DEG), 0]);
+      const o14 = V3.add(n12, [1.22*Math.cos(60*DEG),-1.22*Math.sin(60*DEG), 0]);
+      const o15 = rxnEvalKeyframes([[0,[4.15-1.41,0.25,0]], [0.30,[2.85,2.45,0.4]], [1,[2.8,2.85,0]]], t);
+      const h16Ang = rxnLerp(102 * DEG, 37.75 * DEG, t);
+      const h16 = [o15[0] + 0.96 * Math.cos(h16Ang), o15[1] + 0.96 * Math.sin(h16Ang), o15[2]];
+      const h0  = rxnEvalKeyframes([[0,[r-1.1+1.08,0,0]], [0.48,[1.10,-0.25,-0.95]], [0.75,[1.95,1.5,-0.5]], [1,[2.8-0.96*Math.sin(52.25*DEG),2.85+0.96*Math.cos(52.25*DEG),0]]], t);
+      return [...ringC, h0, ...ringH, n12, o13, o14, o15, h16];
+    },
+    bonds: [
+      { a:0,b:1,role:'static',orderStart:1.5,orderEnd:1.5 },{ a:1,b:2,role:'static',orderStart:1.5,orderEnd:1.5 },
+      { a:2,b:3,role:'static',orderStart:1.5,orderEnd:1.5 },{ a:3,b:4,role:'static',orderStart:1.5,orderEnd:1.5 },
+      { a:4,b:5,role:'static',orderStart:1.5,orderEnd:1.5 },{ a:5,b:0,role:'static',orderStart:1.5,orderEnd:1.5 },
+      { a:1,b:7,role:'static',orderStart:1,orderEnd:1 },{ a:2,b:8,role:'static',orderStart:1,orderEnd:1 },
+      { a:3,b:9,role:'static',orderStart:1,orderEnd:1 },{ a:4,b:10,role:'static',orderStart:1,orderEnd:1 },{ a:5,b:11,role:'static',orderStart:1,orderEnd:1 },
+      { a:12,b:13,role:'static',orderStart:1.5,orderEnd:1.5 },{ a:12,b:14,role:'static',orderStart:1.5,orderEnd:1.5 },{ a:15,b:16,role:'static',orderStart:1,orderEnd:1 },
+      { a:12,b:15,role:'break',orderStart:1,breakRange:[0.12,0.45], label:'HO—NO₂ 异裂' },
+      { a:0, b:6, role:'break',orderStart:1,breakRange:[0.48,0.80], label:'芳环 C—H 离去' },
+      { a:0, b:12,role:'form',orderEnd:1,formRange:[0.28,0.68], label:'C—NO₂ 生成' },
+      { a:6, b:15,role:'form',orderEnd:1,formRange:[0.62,0.95], label:'H—OH (H₂O) 生成' }
+    ],
+    electronFlows: [{ from:0, to:12, t0:0.25, t1:0.55 }],
+    stages: [
+      { t0:0.00, t1:0.30, title:'产生亲电试剂 · N–OH 键断裂', detail:'浓硫酸促使硝酸分子脱去 –OH⁻，生成强亲电试剂硝基正离子（–NO₂⁺）。' },
+      { t0:0.30, t1:0.68, title:'σ-配合物过渡态 · 碳短暂翘起', detail:'硝基进攻苯环碳原子形成 C—N 键，原有 H 被暂时挤向苯环背面。' },
+      { t0:0.68, t1:1.00, title:'脱质子恢复芳香性 · 生成硝基苯', detail:'C—H 键断裂放出 H⁺ 与 OH⁻ 成水，苯环恢复 12 原子（含硝基全共面）的稳定芳香环。' }
+    ]
+  },
+
+  // -------------------- 无机化学反应 (6) --------------------
+  {
+    id: 'rxn_haber', name: '工业合成氨反应', cat: 'inorg', type: '可逆化合 / 高键能解离',
+    equation: 'N₂ + 3 H₂ ⇌ 2 NH₃', conditions: '铁触媒, 高温高压',
+    desc: '展示三键的强大稳定性与重组：N≡N 三键（946 kJ/mol）与 3 分子 H–H 在催化剂表面依次解离，重新形成 6 个 N–H 键与两个 107° 三角锥氨分子。',
+    atoms: [{el:'N'},{el:'N'}, {el:'H'},{el:'H'},{el:'H'}, {el:'H'},{el:'H'},{el:'H'}],
+    evalPos: t => {
+      const n1 = rxnEvalKeyframes([[0,[-0.55,0,0]], [0.45,[-1.4,0,0]], [1,[-2.1,0,0]]], t);
+      const n2 = rxnEvalKeyframes([[0,[ 0.55,0,0]], [0.45,[ 1.4,0,0]], [1,[ 2.1,0,0]]], t);
+      const dx = 1.01 * Math.cos(68.14 * DEG), rYZ = 1.01 * Math.sin(68.14 * DEG);
+      const p1 = [[n1[0]-dx, rYZ, 0], [n1[0]-dx, -rYZ*0.5, rYZ*Math.sqrt(3)/2], [n1[0]-dx, -rYZ*0.5, -rYZ*Math.sqrt(3)/2]];
+      const p2 = [[n2[0]+dx, rYZ, 0], [n2[0]+dx, -rYZ*0.5, rYZ*Math.sqrt(3)/2], [n2[0]+dx, -rYZ*0.5, -rYZ*Math.sqrt(3)/2]];
+      return [
+        n1, n2,
+        rxnEvalKeyframes([[0,[-2.5,2.30,0.4]], [0.45,[-2.5,1.45,0.2]], [1,p1[0]]], t),
+        rxnEvalKeyframes([[0,[-2.5,1.56,0.4]], [0.45,[-2.8,-0.2,1.1]], [1,p1[1]]], t),
+        rxnEvalKeyframes([[0,[-0.37,-2.4,0]],  [0.45,[-2.2,-1.1,-1.1]], [1,p1[2]]], t),
+        rxnEvalKeyframes([[0,[ 0.37,-2.4,0]],  [0.45,[ 2.2,-1.1,-1.1]], [1,p2[2]]], t),
+        rxnEvalKeyframes([[0,[ 2.5,2.30,0.4]], [0.45,[ 2.5,1.45,0.2]], [1,p2[0]]], t),
+        rxnEvalKeyframes([[0,[ 2.5,1.56,0.4]], [0.45,[ 2.8,-0.2,1.1]], [1,p2[1]]], t)
+      ];
+    },
+    bonds: [
+      { a:0,b:1,role:'break',orderStart:3,breakRange:[0.15,0.52], label:'N≡N 三键解离' },
+      { a:2,b:3,role:'break',orderStart:1,breakRange:[0.20,0.55], label:'H—H 断裂 (×3)' },
+      { a:4,b:5,role:'break',orderStart:1,breakRange:[0.20,0.55] },{ a:6,b:7,role:'break',orderStart:1,breakRange:[0.20,0.55] },
+      { a:0,b:2,role:'form',orderEnd:1,formRange:[0.48,0.92], label:'N—H 生成 (×6)' },
+      { a:0,b:3,role:'form',orderEnd:1,formRange:[0.48,0.92] },{ a:0,b:4,role:'form',orderEnd:1,formRange:[0.48,0.92] },
+      { a:1,b:5,role:'form',orderEnd:1,formRange:[0.48,0.92] },{ a:1,b:6,role:'form',orderEnd:1,formRange:[0.48,0.92] },{ a:1,b:7,role:'form',orderEnd:1,formRange:[0.48,0.92] }
+    ],
+    stages: [
+      { t0:0.00, t1:0.25, title:'反应物吸附 · N₂ 与 3 H₂', detail:'N₂（键能 946 kJ/mol）与 H₂ 分子同时向铁触媒表面靠拢。' },
+      { t0:0.25, t1:0.60, title:'高活化能解离 · N≡N 与 H–H 断裂', detail:'高温与催化剂显著降低活化能，N≡N 三键与三条 H—H 键解离成表面吸附原子。' },
+      { t0:0.60, t1:1.00, title:'重组成键 · 生成两个三角锥 NH₃', detail:'每 1 个 N 与 3 个 H 结合为键角 107° 的三角锥 NH₃，并保留 1 对孤电子对。' }
+    ]
+  },
+  {
+    id: 'rxn_h2_cl2', name: '氢气与氯气化合', cat: 'inorg', type: '共价键重组 / 氧化还原',
+    equation: 'H₂ + Cl₂ ⟶ 2 HCl', conditions: '点燃或光照',
+    desc: '化学反应微观实质的标准演示：旧化学键（H–H 与 Cl–Cl）的断裂吸收能量，新化学键（两条极性共价 H–Cl）的形成放出大量能量。',
+    atoms: [{el:'H'},{el:'H'},{el:'Cl'},{el:'Cl'}],
+    evalPos: t => rxnEvalKeyframes([
+      [0.0, [[-1.5,-0.37,0],[-1.5,0.37,0],[1.5,-0.995,0],[1.5,0.995,0]]],
+      [0.5, [[-0.65,-0.62,0],[-0.65,0.62,0],[0.65,-0.995,0],[0.65,0.995,0]]],
+      [1.0, [[-0.64,-1.35,0],[-0.64,1.35,0],[0.64,-1.35,0],[0.64,1.35,0]]]
+    ], t),
+    bonds: [
+      { a:0,b:1,role:'break',orderStart:1,breakRange:[0.20,0.60], label:'H—H 断裂 (436 kJ/mol)' },
+      { a:2,b:3,role:'break',orderStart:1,breakRange:[0.20,0.60], label:'Cl—Cl 断裂 (243 kJ/mol)' },
+      { a:0,b:2,role:'form',orderEnd:1,formRange:[0.42,0.88], label:'H—Cl 生成 (×2, 431 kJ/mol)' },
+      { a:1,b:3,role:'form',orderEnd:1,formRange:[0.42,0.88] }
+    ],
+    stages: [
+      { t0:0.00, t1:0.25, title:'双原子分子对撞准备', detail:'H₂（键长 74 pm）与 Cl₂（键长 199 pm）彼此靠近，准备进行分子碰撞。' },
+      { t0:0.25, t1:0.62, title:'四中心过渡态 · 旧键断与新键生', detail:'H—H 与 Cl—Cl 非极性键吸收能量断裂，同时横向生成两条极性共价 H—Cl 键。' },
+      { t0:0.62, t1:1.00, title:'放热稳定 · 生成 2 HCl', detail:'释放总反应热（ΔH = −183 kJ/mol），形成两个直线极性 HCl 分子。' }
+    ]
+  },
+  {
+    id: 'rxn_nh4', name: '氨气与氢离子形成配位键', cat: 'inorg', type: '配位键生成 (构型对称化)',
+    equation: 'NH₃ + H⁺ ⟶ NH₄⁺', conditions: '水相质子化',
+    desc: '直观呈现孤电子对如何变身成共价配位键：NH₃ 顶部的孤电子对主动伸向缺电子 H⁺ 形成箭头指向 H⁺ 的配位键，三角锥（107°）瞬间舒展为正四面体（109°28′）！',
+    atoms: [{el:'N'},{el:'H'},{el:'H'},{el:'H'},{el:'H',chg:1}],
+    evalPos: t => {
+      const theta = rxnLerp(68.14, 70.53, rxnSeg(t, 0.25, 0.9));
+      const hs = rxnCone3([0,0,0], [0,-1,0], 1.015, theta, 0);
+      return [[0,0,0], ...hs, [0, rxnLerp(2.75, 1.02, rxnSeg(t, 0.1, 0.85)), 0]];
+    },
+    bonds: [
+      { a:0,b:1,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:2,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:3,role:'static',orderStart:1,orderEnd:1 },
+      { a:0,b:4,role:'form',orderEnd:'coord',formRange:[0.28,0.85], label:'N → H⁺ 配位键' }
+    ],
+    lonePairs: [{ atom:0, dir:[0,1,0], fadeRange:[0.35, 0.72] }],
+    electronFlows: [{ from:0, to:4, t0:0.20, t1:0.75 }],
+    stages: [
+      { t0:0.00, t1:0.28, title:'NH₃ 孤电子对吸引 H⁺', detail:'NH₃ 氮原子顶部带有 1 对半透明蓝色的孤电子对，静电吸引游离 H⁺ 靠近。' },
+      { t0:0.28, t1:0.75, title:'孤电子对转化为配位键 (N → H⁺)', detail:'孤电子对被双方共用形成配位 σ 键；孤对电子排斥减弱，三个下端 H—N—H 键角张大。' },
+      { t0:0.75, t1:1.00, title:'对称正四面体 NH₄⁺ (109°28′)', detail:'一旦成键，NH₄⁺ 中四条 N—H 键在物理性质与键能上完全等同。' }
+    ]
+  },
+  {
+    id: 'rxn_neutralization', name: '酸碱中和质子转移', cat: 'inorg', type: 'Brønsted 酸碱质子传递',
+    equation: 'H₃O⁺ + OH⁻ ⟶ 2 H₂O', conditions: '强酸强碱瞬间中和',
+    desc: '酸碱中和反应的微观本质（H⁺ + OH⁻ → H₂O）的真实水合机制：质子从水合氢离子沿着氢键桥梁极速跳迁给氢氧根，形成两个对称 V 形（104.5°）水分子。',
+    atoms: [{el:'O'},{el:'H'},{el:'H'},{el:'H'}, {el:'O'},{el:'H'}],
+    evalPos: t => {
+      const o1 = [rxnLerp(-1.65, -1.95, t), 0, 0];
+      const o2 = [rxnLerp( 1.65,  1.95, t), 0, 0];
+      const h1 = [o1[0]-0.96*Math.cos(52.25*DEG),  0.96*Math.sin(52.25*DEG), 0];
+      const h2 = [o1[0]-0.96*Math.cos(52.25*DEG), -0.96*Math.sin(52.25*DEG), 0];
+      const hBridge = [rxnLerp(o1[0]+0.98, o2[0]-0.96, rxnSeg(t, 0.25, 0.82)), Math.sin(t*Math.PI)*0.15, 0];
+      const h5 = [o2[0]+0.96*Math.cos(52.25*DEG), 0.96*Math.sin(52.25*DEG), 0];
+      return [o1, h1, h2, hBridge, o2, h5];
+    },
+    bonds: [
+      { a:0,b:1,role:'static',orderStart:1,orderEnd:1 },{ a:0,b:2,role:'static',orderStart:1,orderEnd:1 },{ a:4,b:5,role:'static',orderStart:1,orderEnd:1 },
+      { a:0,b:3,role:'break',orderStart:1,breakRange:[0.25,0.65], label:'H₂O—H⁺ 质子解离' },
+      { a:3,b:4,role:'form',orderEnd:1,formRange:[0.38,0.85], label:'H⁺—OH⁻ 成键' }
+    ],
+    electronFlows: [{ from:4, to:3, t0:0.25, t1:0.70 }],
+    stages: [
+      { t0:0.00, t1:0.28, title:'氢键桥对接 · H₃O⁺ 与 OH⁻', detail:'带负电的 OH⁻ 氧原子孤电子对指向 H₃O⁺ 上的一个质子形成预过渡氢键。' },
+      { t0:0.28, t1:0.75, title:'质子飞跃转移 · O–H 键交替断成', detail:'中心质子在两个氧原子间快速移动（断左成右），放出中和热（57.3 kJ/mol）。' },
+      { t0:0.75, t1:1.00, title:'两个标准 V 形 H₂O 分子 (104.5°)', detail:'两侧均弛豫为对称的中性水分子。' }
+    ]
+  },
+  {
+    id: 'rxn_h2co3', name: '二氧化碳与水生成碳酸', cat: 'inorg', type: '亲核加成 + 质子重排',
+    equation: 'CO₂ + H₂O ⇌ H₂CO₃', conditions: '水溶液微弱可逆',
+    desc: '直线形 CO₂（sp 杂化 180°）如何变成平面三角形碳酸（sp² 杂化 120°）：H₂O 的氧原子向碳进攻生成 C–O 键，同时一个 C=O 的 π 键打开并接收 H⁺ 形成两个羟基。',
+    atoms: [{el:'C'},{el:'O'},{el:'O'}, {el:'O'},{el:'H'},{el:'H'}],
+    evalPos: t => {
+      const angO = rxnLerp(0, 30 * DEG, rxnSeg(t, 0.2, 0.9));
+      const len1 = rxnLerp(1.16, 1.22, rxnSeg(t, 0.2, 0.9));
+      const len2 = rxnLerp(1.16, 1.35, rxnSeg(t, 0.2, 0.9));
+      const o1 = [-len1*Math.cos(angO), len1*Math.sin(angO), 0];
+      const o2 = [ len2*Math.cos(angO), len2*Math.sin(angO), 0];
+      const o3 = [0, rxnLerp(-2.6, -1.35, rxnSeg(t, 0.08, 0.82)), 0];
+      const h4 = [o3[0]-0.96*Math.sin(52*DEG), o3[1]-0.96*Math.cos(52*DEG), 0];
+      const h5 = rxnEvalKeyframes([[0,[0.96*Math.sin(52*DEG),-2.6-0.96*Math.cos(52*DEG),0]], [0.48,[1.85,-0.75,0.45]], [1,[o2[0]+0.85,o2[1]-0.45,0]]], t);
+      return [[0,0,0], o1, o2, o3, h4, h5];
+    },
+    bonds: [
+      { a:0,b:1,role:'static',orderStart:2,orderEnd:2 },
+      { a:0,b:2,role:'pi-break',orderStart:2,orderEnd:1,breakRange:[0.28,0.72], label:'C=O π键打开' },
+      { a:3,b:4,role:'static',orderStart:1,orderEnd:1 },
+      { a:3,b:5,role:'break',orderStart:1,breakRange:[0.30,0.68], label:'水 O—H 断裂' },
+      { a:0,b:3,role:'form',orderEnd:1,formRange:[0.22,0.72], label:'H₂O→CO₂ 成键' },
+      { a:2,b:5,role:'form',orderEnd:1,formRange:[0.50,0.92], label:'O—H 质子重排' }
+    ],
+    electronFlows: [{ from:3, to:0, t0:0.15, t1:0.55 }],
+    stages: [
+      { t0:0.00, t1:0.25, title:'直线形 CO₂ (180°) 受水亲核接近', detail:'水分子氧原子富含孤电子对，从下方垂直靠近缺电子的 CO₂ 中心碳原子。' },
+      { t0:0.25, t1:0.70, title:'构型弯折 · C=O π键打开与 C–O 生成', detail:'碳原子由 sp 转向 sp²（120°）向上弯折，同时水分子脱去 1 个 H⁺ 转移到右侧端氧。' },
+      { t0:0.70, t1:1.00, title:'生成平面三角形碳酸 H₂CO₃', detail:'最终形成含 1 个 C=O 与 2 个 –OH 的平面碳酸分子。' }
+    ]
+  },
+  {
+    id: 'rxn_tollens', name: '银氨配离子的形成', cat: 'inorg', type: '配位配合反应',
+    equation: 'Ag⁺ + 2 NH₃ ⟶ [Ag(NH₃)₂]⁺', conditions: '氨水过量 (银氨溶液)',
+    desc: '两个氨分子各自提供 1 对孤电子对，对称向中心 Ag⁺（sp 杂化）配位，生成带方向箭头的直线形二氨合银(I)配离子。',
+    atoms: [{el:'Ag',chg:1}, {el:'N'},{el:'H'},{el:'H'},{el:'H'}, {el:'N'},{el:'H'},{el:'H'},{el:'H'}],
+    evalPos: t => {
+      const dN = rxnLerp(3.8, 2.12, rxnSeg(t, 0.05, 0.88));
+      const nL = [-dN,0,0], nR = [dN,0,0];
+      const theta = rxnLerp(68.14, 70.53, rxnSeg(t, 0.2, 0.9));
+      return [[0,0,0], nL, ...rxnCone3(nL, [-1,0,0], 1.01, theta, 0), nR, ...rxnCone3(nR, [1,0,0], 1.01, theta, 60)];
+    },
+    bonds: [
+      { a:1,b:2,role:'static',orderStart:1,orderEnd:1 },{ a:1,b:3,role:'static',orderStart:1,orderEnd:1 },{ a:1,b:4,role:'static',orderStart:1,orderEnd:1 },
+      { a:5,b:6,role:'static',orderStart:1,orderEnd:1 },{ a:5,b:7,role:'static',orderStart:1,orderEnd:1 },{ a:5,b:8,role:'static',orderStart:1,orderEnd:1 },
+      { a:1,b:0,role:'form',orderEnd:'coord',formRange:[0.28,0.85], label:'N₁ → Ag⁺ 配位键' },
+      { a:5,b:0,role:'form',orderEnd:'coord',formRange:[0.28,0.85], label:'N₂ → Ag⁺ 配位键' }
+    ],
+    lonePairs: [
+      { atom:1, dir:[1,0,0], fadeRange:[0.35, 0.72] },
+      { atom:5, dir:[-1,0,0], fadeRange:[0.35, 0.72] }
+    ],
+    electronFlows: [{ from:1, to:0, t0:0.20, t1:0.75 }, { from:5, to:0, t0:0.20, t1:0.75 }],
+    stages: [
+      { t0:0.00, t1:0.28, title:'双氨分子配体靠近 Ag⁺', detail:'两个三角锥 NH₃ 分子以带有孤电子对的一端，沿着同一直线向中心银离子靠拢。' },
+      { t0:0.28, t1:0.78, title:'孤电子对配位 · 形成两条 N→Ag⁺ 键', detail:'Ag⁺ 提供空 sp 杂化轨道接收两对孤电子对，生成箭头指向中心金属的配位键。' },
+      { t0:0.78, t1:1.00, title:'直线形 [Ag(NH₃)₂]⁺ (180°)', detail:'N—Ag—N 键角严格 180°，是银镜反应试剂的核心有效微粒。' }
+    ]
+  }
+];
+
+// Material pool so 60fps reaction animation allocates zero GPU materials per frame
+const RXN_MATS = {
+  atoms: {},
+  staticBond: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.34, metalness: 0.22 }),
+  coordBond:  new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.28, metalness: 0.25, emissive: 0xd97706, emissiveIntensity: 0.35 }),
+  breakBond:  new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.2, emissive: 0xf43f5e, emissiveIntensity: 0.85, transparent: true, opacity: 0.92 }),
+  formBond:   new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.2, emissive: 0x34d399, emissiveIntensity: 0.82, transparent: true, opacity: 0.92 }),
+  guideBond:  new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24 }),
+  pulseRing:  new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.75 }),
+  spark:      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.92 }),
+  eFlow:      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.95 }),
+  lonePair:   new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.32, roughness: 0.2, depthWrite: false, side: THREE.DoubleSide })
+};
+function getRxnAtomMat(el) {
+  if (!RXN_MATS.atoms[el]) {
+    const info = ELEMENTS[el] || ELEMENTS.C;
+    RXN_MATS.atoms[el] = new THREE.MeshStandardMaterial({
+      color: info.color,
+      roughness: info.metal ? 0.22 : 0.28,
+      metalness: info.metal ? 0.72 : 0.12
+    });
+  }
+  return RXN_MATS.atoms[el];
+}
+
+function renderReactionTree(filterText = '') {
+  const tree = document.getElementById('reactionTree');
+  if (!tree) return;
+  const q = filterText.trim().toLowerCase();
+  const groups = [
+    { key: 'org',   title: '有机化学反应机理' },
+    { key: 'inorg', title: '无机化学反应机理' }
+  ];
+  let html = '';
+  let matchedTotal = 0;
+  for (const g of groups) {
+    const items = REACTIONS.filter(r => r.cat === g.key && (!q || r.name.toLowerCase().includes(q) || r.equation.toLowerCase().includes(q) || r.type.toLowerCase().includes(q)));
+    if (!items.length) continue;
+    matchedTotal += items.length;
+    html += `
+      <div class="rounded-xl liquid-card overflow-hidden">
+        <div class="px-2.5 py-1.5 bg-white/5 border-b border-white/10 flex items-center justify-between">
+          <span class="font-semibold text-slate-200 text-[11px]">${g.title}</span>
+          <span class="mono text-[10px] text-sky-300">${items.length}</span>
+        </div>
+        <div class="divide-y divide-white/5">
+          ${items.map(r => {
+            const active = STATE.currentRxn?.id === r.id;
+            return `
+              <button data-rxnid="${r.id}" class="mol-item ${active ? 'active' : ''} w-full px-2.5 py-2 text-left space-y-0.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-medium text-slate-100 truncate">${r.name}</span>
+                  <span class="text-[10px] px-1.5 rounded bg-sky-500/15 text-sky-300 shrink-0">${r.type.split(' ')[0]}</span>
+                </div>
+                <div class="mono text-[10px] text-emerald-300/90 truncate">${r.equation}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+  if (!html) html = '<div class="text-center text-slate-400 py-8">未找到匹配的化学反应</div>';
+  tree.innerHTML = html;
+  document.getElementById('rxnCountBadge').textContent = `共内置 ${REACTIONS.length} 个反应 (显示 ${matchedTotal})`;
+  tree.querySelectorAll('[data-rxnid]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      loadReactionById(btn.dataset.rxnid);
+      if (window.innerWidth < 1024) {
+        document.getElementById('leftSidebar').classList.remove('open');
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+      }
+    });
+  });
+}
+
+function loadReactionById(id) {
+  const rxn = REACTIONS.find(r => r.id === id) || REACTIONS[0];
+  STATE.currentRxn = rxn;
+  STATE.rxnProgress = 0;
+  STATE.rxnHoldTimer = 0;
+  STATE.rxnPlaying = true;
+  syncReactionPlayUI();
+  updateReactionUI();
+  renderReactionTree(document.getElementById('rxnSearchInput')?.value || '');
+
+  // Fit camera cleanly across entire reaction trajectory
+  let maxR = 2.0;
+  for (const tCheck of [0, 0.5, 1.0]) {
+    rxn.evalPos(tCheck).forEach(p => { maxR = Math.max(maxR, Math.hypot(p[0], p[1], p[2])); });
+  }
+  const aspectScale = 1 / Math.max(0.46, Math.min(1.1, camera?.aspect || 1));
+  const dist = Math.max(6.2, maxR * 3.1 * aspectScale);
+  animateCameraTo(new THREE.Vector3(0, dist * 0.16, dist), new THREE.Vector3(0, 0, 0));
+  renderReactionFrame(performance.now());
+}
+
+function updateReactionUI() {
+  const r = STATE.currentRxn;
+  if (!r) return;
+  document.getElementById('rxnBannerEq').textContent = r.equation;
+  document.getElementById('rxnTitle').textContent = r.name;
+  document.getElementById('rxnMeta').textContent = `${r.cat === 'org' ? '有机化学反应' : '无机化学反应'} · ${r.type}`;
+  document.getElementById('rxnCondBadge').textContent = r.conditions;
+  document.getElementById('rxnEqCard').textContent = r.equation;
+  document.getElementById('rxnDesc').textContent = r.desc;
+
+  document.getElementById('hdrName').textContent = r.name;
+  document.getElementById('hdrFormula').textContent = r.type.split(' ')[0];
+  document.getElementById('hdrGeo').textContent = r.conditions;
+
+  const brkBonds = r.bonds.filter(b => (b.role === 'break' || b.role === 'pi-break') && b.label);
+  const frmBonds = r.bonds.filter(b => (b.role === 'form' || b.role === 'pi-form') && b.label);
+  document.getElementById('rxnBreakList').innerHTML = brkBonds.length
+    ? brkBonds.map(b => `<span data-brole="break" data-t0="${b.breakRange[0]}" data-t1="${b.breakRange[1]}" class="rxn-bond-pill px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-200 transition">× ${b.label}</span>`).join('')
+    : `<span class="text-slate-400">无旧共价键断裂（孤电子对直接配位）</span>`;
+  document.getElementById('rxnFormList').innerHTML = frmBonds.map(b =>
+    `<span data-brole="form" data-t0="${b.formRange[0]}" data-t1="${b.formRange[1]}" class="rxn-bond-pill px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 transition">+ ${b.label}</span>`
+  ).join('');
+
+  document.getElementById('rxnStagesList').innerHTML = r.stages.map((st, idx) => `
+    <div data-stage="${idx}" class="rxn-stage-card rounded-xl p-2 border border-white/10 bg-black/20 transition cursor-pointer">
+      <div class="font-semibold text-slate-200 flex items-center justify-between">
+        <span>${idx + 1}. ${st.title}</span>
+        <span class="mono text-[10px] text-slate-400">${Math.round(st.t0*100)}–${Math.round(st.t1*100)}%</span>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${st.detail}</p>
+    </div>
+  `).join('');
+  document.querySelectorAll('.rxn-stage-card').forEach((card, idx) => {
+    card.addEventListener('click', () => {
+      const st = r.stages[idx];
+      STATE.rxnProgress = (st.t0 + st.t1) * 0.5;
+      STATE.rxnHoldTimer = 0;
+      syncReactionProgressUI();
+      renderReactionFrame(performance.now());
+    });
+  });
+  syncReactionProgressUI();
+}
+
+function syncReactionPlayUI() {
+  const btn = document.getElementById('rxnPlayBtn');
+  if (!btn) return;
+  btn.textContent = STATE.rxnPlaying ? '❚❚ 暂停' : '▶ 播放';
+  btn.classList.toggle('active', STATE.rxnPlaying);
+}
+
+function syncReactionProgressUI() {
+  const r = STATE.currentRxn;
+  if (!r) return;
+  const t = STATE.rxnProgress;
+  const slider = document.getElementById('rxnSlider');
+  if (slider) slider.value = String(Math.round(t * 1000));
+  const pct = document.getElementById('rxnPctLabel');
+  if (pct) pct.textContent = `${Math.round(t * 100)}%`;
+
+  // Highlight active stage card & phase pill
+  let activeIdx = 0;
+  r.stages.forEach((st, idx) => { if (t >= st.t0 && (t <= st.t1 || idx === r.stages.length - 1)) activeIdx = idx; });
+  const stage = r.stages[activeIdx];
+  const pill = document.getElementById('rxnPhasePill');
+  if (pill && stage) {
+    pill.textContent = stage.title.split('·')[0].trim();
+    pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap border ' + (
+      t < 0.22 ? 'bg-sky-500/25 text-sky-200 border-sky-400/40' :
+      t < 0.72 ? 'bg-amber-500/25 text-amber-200 border-amber-400/45' :
+                 'bg-emerald-500/25 text-emerald-200 border-emerald-400/45'
+    );
+  }
+  const stepBadge = document.getElementById('rxnStageStepBadge');
+  if (stepBadge) stepBadge.textContent = `阶段 ${activeIdx + 1}/${r.stages.length}`;
+  document.querySelectorAll('.rxn-stage-card').forEach((card, idx) => {
+    const on = idx === activeIdx;
+    card.classList.toggle('border-sky-400/60', on);
+    card.classList.toggle('bg-sky-500/15', on);
+  });
+  // Pulse active breaking/forming badges in right panel
+  document.querySelectorAll('.rxn-bond-pill').forEach(p => {
+    const t0 = parseFloat(p.dataset.t0), t1 = parseFloat(p.dataset.t1);
+    const active = t >= t0 && t <= t1;
+    p.style.transform = active ? 'scale(1.05)' : 'scale(1)';
+    p.style.boxShadow = active ? (p.dataset.brole === 'break' ? '0 0 12px rgba(244,63,94,0.45)' : '0 0 12px rgba(16,185,129,0.45)') : 'none';
+  });
+}
+
+function renderReactionFrame(nowMs = 0) {
+  const rxn = STATE.currentRxn;
+  if (!rxn) return;
+  rootGroup.clear();
+  mirrorGroup.clear();
+  overlayGroup.clear();
+  rootGroup.position.x = 0;
+  labelItems = [];
+
+  const t = STATE.rxnProgress;
+  const pts = rxn.evalPos(t);
+  const pulse = 0.5 + 0.5 * Math.sin(nowMs * 0.012);
+
+  // Render Atoms
+  rxn.atoms.forEach((a, i) => {
+    const info = ELEMENTS[a.el] || ELEMENTS.C;
+    const r = Math.max(0.20, info.cov * 0.45);
+    const mesh = new THREE.Mesh(SPHERE_GEO, getRxnAtomMat(a.el));
+    mesh.position.set(...pts[i]);
+    mesh.scale.setScalar(r);
+    rootGroup.add(mesh);
+
+    if (STATE.rxnShowLabels) {
+      let text = a.tag ? `${a.el}(${a.tag})` : a.el;
+      let cls = a.tag ? 'text-[11px] text-amber-300 bg-amber-950/75 px-1 rounded border border-amber-400/50' : (a.el === 'H' ? 'text-[10px] text-slate-300' : 'text-[11px] text-white');
+      if (a.chg && t < 0.55) {
+        text += a.chg > 0 ? '⁺' : '⁻';
+        cls = 'text-[11px] text-sky-300';
+      }
+      labelItems.push({ pos: new THREE.Vector3(...pts[i]), text, subClass: cls });
+    }
+  });
+
+  // Render Dynamic Bonds (Static / Breaking / Forming / Pi-Break / Pi-Form)
+  const addCyl = (pA, pB, rad, mat) => rootGroup.add(makeCylinderBetween(pA, pB, rad, mat));
+  const addDash = (pA, pB, rad, mat, segs = 5) => rootGroup.add(makeDashedCylinders(pA, pB, rad, mat, segs));
+  const addRing = (mid, dir, scaleVal, mat) => {
+    const ring = new THREE.Mesh(TORUS_PULSE_GEO, mat);
+    ring.position.set(...mid);
+    ring.scale.setScalar(scaleVal);
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...dir));
+    rootGroup.add(ring);
+  };
+  const addDoubleOrTriple = (pA, pB, order, rad, mat) => {
+    const dir = V3.norm(V3.sub(pB, pA));
+    const perp = V3.anyPerp(dir);
+    if (order === 1) addCyl(pA, pB, rad, mat);
+    else if (order === 1.5) {
+      const off = V3.scale(perp, rad * 1.35);
+      addCyl(V3.add(pA, off), V3.add(pB, off), rad * 0.72, mat);
+      addDash(V3.sub(pA, off), V3.sub(pB, off), rad * 0.55, mat, 4);
+    } else if (order === 2) {
+      const off = V3.scale(perp, rad * 1.45);
+      addCyl(V3.add(pA, off), V3.add(pB, off), rad * 0.72, mat);
+      addCyl(V3.sub(pA, off), V3.sub(pB, off), rad * 0.72, mat);
+    } else if (order === 3) {
+      const off = V3.scale(perp, rad * 1.65);
+      addCyl(pA, pB, rad * 0.65, mat);
+      addCyl(V3.add(pA, off), V3.add(pB, off), rad * 0.62, mat);
+      addCyl(V3.sub(pA, off), V3.sub(pB, off), rad * 0.62, mat);
+    } else if (order === 'coord') {
+      const len = V3.dist(pA, pB);
+      addCyl(pA, V3.add(pA, V3.scale(dir, len * 0.68)), rad * 0.88, RXN_MATS.coordBond);
+      const cone = new THREE.Mesh(CONE_GEO, RXN_MATS.coordBond);
+      cone.scale.set(rad * 2.3, 0.34, rad * 2.3);
+      cone.position.set(...V3.add(pA, V3.scale(dir, len * 0.64)));
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...dir));
+      rootGroup.add(cone);
+    }
+  };
+
+  const rad = 0.070;
+  rxn.bonds.forEach(bd => {
+    const pA = pts[bd.a], pB = pts[bd.b];
+    const mid = V3.scale(V3.add(pA, pB), 0.5);
+    const dir = V3.norm(V3.sub(pB, pA));
+
+    if (bd.role === 'static') {
+      addDoubleOrTriple(pA, pB, bd.orderStart, rad, RXN_MATS.staticBond);
+    } else if (bd.role === 'break') {
+      const [tb0, tb1] = bd.breakRange;
+      if (t < tb0) {
+        addDoubleOrTriple(pA, pB, bd.orderStart, rad, RXN_MATS.staticBond);
+      } else if (t <= tb1) {
+        const f = (t - tb0) / (tb1 - tb0);
+        const rPulse = rad * (1.05 - 0.35 * f) * (0.88 + 0.25 * pulse);
+        addDash(pA, pB, rPulse, RXN_MATS.breakBond, 5);
+        addRing(mid, dir, 0.65 + 0.45 * pulse, RXN_MATS.pulseRing);
+        if (STATE.rxnShowLabels && bd.label) {
+          labelItems.push({ pos: new THREE.Vector3(mid[0], mid[1] + 0.24, mid[2]), text: `× ${bd.label}`, subClass: 'text-[10px] text-rose-200 bg-rose-950/85 px-1.5 py-0.5 rounded-md border border-rose-400/60' });
+        }
+      }
+    } else if (bd.role === 'pi-break') {
+      const [tb0, tb1] = bd.breakRange;
+      const perp = V3.anyPerp(dir);
+      const off = V3.scale(perp, rad * 1.55);
+      // Keep base bondOrder (orderEnd) intact
+      if (bd.orderEnd === 1) {
+        const sigOff = V3.scale(perp, rad * 0.72);
+        addCyl(V3.sub(pA, sigOff), V3.sub(pB, sigOff), rad * 0.78, RXN_MATS.staticBond);
+      } else addDoubleOrTriple(pA, pB, bd.orderEnd, rad * 0.9, RXN_MATS.staticBond);
+      if (t < tb0) {
+        addCyl(V3.add(pA, off), V3.add(pB, off), rad * 0.72, RXN_MATS.staticBond);
+      } else if (t <= tb1) {
+        addDash(V3.add(pA, off), V3.add(pB, off), rad * 0.75 * (0.85 + 0.25 * pulse), RXN_MATS.breakBond, 4);
+        addRing(V3.add(mid, off), dir, 0.55 + 0.35 * pulse, RXN_MATS.pulseRing);
+        if (STATE.rxnShowLabels && bd.label) {
+          labelItems.push({ pos: new THREE.Vector3(mid[0], mid[1] + 0.32, mid[2]), text: `× ${bd.label}`, subClass: 'text-[10px] text-rose-200 bg-rose-950/85 px-1.5 py-0.5 rounded-md border border-rose-400/60' });
+        }
+      }
+    } else if (bd.role === 'form') {
+      const [tf0, tf1] = bd.formRange;
+      if (t >= tf0 - 0.12 && t < tf0) {
+        addDash(pA, pB, rad * 0.35, RXN_MATS.guideBond, 6);
+      } else if (t >= tf0 && t <= tf1) {
+        const f = (t - tf0) / (tf1 - tf0);
+        addDash(pA, pB, rad * (0.55 + 0.5 * f), RXN_MATS.formBond, 5);
+        const spark = new THREE.Mesh(SPHERE_GEO, RXN_MATS.spark);
+        spark.position.set(...mid);
+        spark.scale.setScalar(0.10 + 0.08 * pulse);
+        rootGroup.add(spark);
+        if (STATE.rxnShowLabels && bd.label) {
+          labelItems.push({ pos: new THREE.Vector3(mid[0], mid[1] - 0.26, mid[2]), text: `+ ${bd.label}`, subClass: 'text-[10px] text-emerald-200 bg-emerald-950/85 px-1.5 py-0.5 rounded-md border border-emerald-400/60' });
+        }
+      } else if (t > tf1) {
+        addDoubleOrTriple(pA, pB, bd.orderEnd, rad, RXN_MATS.staticBond);
+      }
+    } else if (bd.role === 'pi-form') {
+      const [tf0, tf1] = bd.formRange;
+      const perp = V3.anyPerp(dir);
+      const off = V3.scale(perp, rad * 1.45);
+      addCyl(V3.sub(pA, V3.scale(perp, rad * 0.75)), V3.sub(pB, V3.scale(perp, rad * 0.75)), rad * 0.78, RXN_MATS.staticBond);
+      if (t >= tf0 && t <= tf1) {
+        addDash(V3.add(pA, off), V3.add(pB, off), rad * 0.75 * (0.85 + 0.25 * pulse), RXN_MATS.formBond, 4);
+        if (STATE.rxnShowLabels && bd.label) {
+          labelItems.push({ pos: new THREE.Vector3(mid[0], mid[1] + 0.32, mid[2]), text: `+ ${bd.label}`, subClass: 'text-[10px] text-emerald-200 bg-emerald-950/85 px-1.5 py-0.5 rounded-md border border-emerald-400/60' });
+        }
+      } else if (t > tf1) {
+        addCyl(V3.add(pA, off), V3.add(pB, off), rad * 0.72, RXN_MATS.staticBond);
+      }
+    }
+  });
+
+  // Optional Lone Pairs (for NH3 + H+, Ag+ + 2NH3)
+  if (rxn.lonePairs) {
+    rxn.lonePairs.forEach(lp => {
+      const fade = lp.fadeRange ? 1 - rxnSeg(t, lp.fadeRange[0], lp.fadeRange[1]) : 1;
+      if (fade <= 0.05) return;
+      const lobe = new THREE.Mesh(LOBE_GEO, RXN_MATS.lonePair);
+      lobe.position.set(...pts[lp.atom]);
+      lobe.scale.set(0.85 * fade, 1.05 * fade, 0.85 * fade);
+      lobe.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...lp.dir));
+      rootGroup.add(lobe);
+    });
+  }
+
+  // Electron-Pair / Radical Attack Trajectory Sparks
+  if (rxn.electronFlows) {
+    rxn.electronFlows.forEach(ef => {
+      if (t < ef.t0 || t > ef.t1) return;
+      const f = (t - ef.t0) / (ef.t1 - ef.t0);
+      const pFrom = pts[ef.from], pTo = pts[ef.to];
+      const pos = [
+        rxnLerp(pFrom[0], pTo[0], f),
+        rxnLerp(pFrom[1], pTo[1], f) + Math.sin(f * Math.PI) * 0.42,
+        rxnLerp(pFrom[2], pTo[2], f)
+      ];
+      const dot = new THREE.Mesh(SPHERE_GEO, RXN_MATS.eFlow);
+      dot.position.set(...pos);
+      dot.scale.setScalar(0.11 + 0.04 * pulse);
+      rootGroup.add(dot);
+    });
+  }
+}
+
+function switchWorkspace(ws) {
+  STATE.workspace = ws;
+  const isRxn = ws === 'reaction';
+
+  document.getElementById('wsParticlesBtn').classList.toggle('active', !isRxn);
+  document.getElementById('wsReactionsBtn').classList.toggle('active', isRxn);
+  document.getElementById('leftParticleView').classList.toggle('hidden', isRxn);
+  document.getElementById('leftReactionView').classList.toggle('hidden', !isRxn);
+  document.getElementById('rightParticleView').classList.toggle('hidden', isRxn);
+  document.getElementById('rightReactionView').classList.toggle('hidden', !isRxn);
+  document.getElementById('particleTopBar').classList.toggle('hidden', isRxn);
+  document.getElementById('reactionTopBar').classList.toggle('hidden', !isRxn);
+  document.getElementById('particleBottomBar').classList.toggle('hidden', isRxn);
+  document.getElementById('reactionBottomBar').classList.toggle('hidden', !isRxn);
+  document.getElementById('mirrorBanner').classList.toggle('hidden', isRxn || !STATE.mirrorOn);
+
+  if (isRxn) {
+    renderReactionTree(document.getElementById('rxnSearchInput')?.value || '');
+    loadReactionById(STATE.currentRxn?.id || REACTIONS[0].id);
+  } else {
+    updateUIForMolecule();
+    rebuildScene(false);
+  }
+}
+
+function wireReactionControls() {
+  document.getElementById('wsParticlesBtn').addEventListener('click', () => switchWorkspace('particle'));
+  document.getElementById('wsReactionsBtn').addEventListener('click', () => switchWorkspace('reaction'));
+
+  const rxnSearch = document.getElementById('rxnSearchInput');
+  const clearRxnSearch = document.getElementById('clearRxnSearchBtn');
+  rxnSearch.addEventListener('input', () => {
+    clearRxnSearch.classList.toggle('hidden', !rxnSearch.value);
+    renderReactionTree(rxnSearch.value);
+  });
+  clearRxnSearch.addEventListener('click', () => {
+    rxnSearch.value = '';
+    clearRxnSearch.classList.add('hidden');
+    renderReactionTree('');
+  });
+
+  document.getElementById('rxnPlayBtn').addEventListener('click', () => {
+    if (STATE.rxnProgress >= 1 && !STATE.rxnPlaying) STATE.rxnProgress = 0;
+    STATE.rxnPlaying = !STATE.rxnPlaying;
+    STATE.rxnHoldTimer = 0;
+    syncReactionPlayUI();
+  });
+  document.getElementById('rxnResetBtn').addEventListener('click', () => {
+    STATE.rxnProgress = 0;
+    STATE.rxnHoldTimer = 0;
+    STATE.rxnPlaying = false;
+    syncReactionPlayUI();
+    syncReactionProgressUI();
+    renderReactionFrame(performance.now());
+  });
+  document.getElementById('rxnSlider').addEventListener('input', e => {
+    STATE.rxnPlaying = false;
+    STATE.rxnHoldTimer = 0;
+    STATE.rxnProgress = parseInt(e.target.value, 10) / 1000;
+    syncReactionPlayUI();
+    syncReactionProgressUI();
+    renderReactionFrame(performance.now());
+  });
+  document.querySelectorAll('[data-rxnjump]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      STATE.rxnPlaying = false;
+      STATE.rxnHoldTimer = 0;
+      STATE.rxnProgress = parseFloat(btn.dataset.rxnjump);
+      syncReactionPlayUI();
+      syncReactionProgressUI();
+      renderReactionFrame(performance.now());
+    });
+  });
+  const speeds = [0.5, 1.0, 1.5, 2.0];
+  document.getElementById('rxnSpeedBtn').addEventListener('click', e => {
+    const idx = (speeds.indexOf(STATE.rxnSpeed) + 1) % speeds.length;
+    STATE.rxnSpeed = speeds[idx];
+    e.currentTarget.textContent = `${STATE.rxnSpeed.toFixed(1)}×`;
+  });
+  document.getElementById('rxnLoopBtn').addEventListener('click', e => {
+    STATE.rxnLoop = !STATE.rxnLoop;
+    e.currentTarget.classList.toggle('active', STATE.rxnLoop);
+  });
+  document.getElementById('chkRxnLabels').addEventListener('change', e => {
+    STATE.rxnShowLabels = e.target.checked;
+    renderReactionFrame(performance.now());
+  });
+  document.getElementById('rxnCamResetBtn').addEventListener('click', () => {
+    if (!STATE.currentRxn) return;
+    let maxR = 2.0;
+    for (const tCheck of [0, 0.5, 1.0]) {
+      STATE.currentRxn.evalPos(tCheck).forEach(p => { maxR = Math.max(maxR, Math.hypot(p[0], p[1], p[2])); });
+    }
+    const aspectScale = 1 / Math.max(0.46, Math.min(1.1, camera?.aspect || 1));
+    const dist = Math.max(6.2, maxR * 3.1 * aspectScale);
+    animateCameraTo(new THREE.Vector3(0, dist * 0.16, dist), new THREE.Vector3(0, 0, 0));
+  });
+}
+
 // Precompute plain formulas for search & tree display
 PARTICLES.forEach(m => {
   const counts = {};
@@ -4555,9 +5834,12 @@ PARTICLES.forEach(m => {
 window.addEventListener('DOMContentLoaded', () => {
   initThree();
   wireEvents();
+  wireReactionControls();
   renderSidebarTree('');
+  renderReactionTree('');
   loadParticleById('ch4');
 });
 </script>
 </body>
 </html>
+
